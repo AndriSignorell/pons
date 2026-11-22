@@ -1,6 +1,6 @@
 Package: pons
 Title: Interface to Microsoft Office for the 'DescToolsX' Ecosystem
-Version: 0.0.0.925
+Version: 0.0.0.933
 Authors@R: c(
   person(given="Andri", family="Signorell", 
          email = "andri@signorell.net", 
@@ -21,7 +21,8 @@ Depends: R (>= 4.2.0)
 License: GPL (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-Imports: RDCOMClient, bedrock, grDevices, pharos, readxl, stats, writexl
+Imports: RDCOMClient, bedrock, grDevices, pharos, readxl, stats, utils,
+    writexl
 Suggests: testthat (>= 3.1.7), rstudioapi (>= 0.1), manipulate, graphics,
     lattice, ggplot2, knitr, rmarkdown
 Remotes: AndriSignorell/RDCOMClient@r46-unicode,

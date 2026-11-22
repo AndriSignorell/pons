@@ -3,6 +3,7 @@
 %   R/toWrd_dataframe.R, R/toWrd_matrix.R, R/toWrd_plot.R
 \name{toWrd}
 \alias{toWrd}
+\alias{toWrd.summaryDefault}
 \alias{toWrd.default}
 \alias{toWrd.character}
 \alias{toWrd.TMod}
@@ -18,7 +19,9 @@
 \usage{
 toWrd(x, font = NULL, ..., wrd = NULL)
 
-\method{toWrd}{default}(x, font = NULL, ..., wrd = NULL)
+\method{toWrd}{summaryDefault}(x, font = NULL, ..., wrd = NULL)
+
+\method{toWrd}{default}(x, font = NULL, newpara = TRUE, ..., wrd = NULL)
 
 \method{toWrd}{character}(
   x,
@@ -26,6 +29,7 @@ toWrd(x, font = NULL, ..., wrd = NULL)
   para = NULL,
   style = NULL,
   bullet = FALSE,
+  newpara = FALSE,
   ...,
   wrd = NULL
 )
@@ -61,7 +65,10 @@ toWrd(x, font = NULL, ..., wrd = NULL)
   spacing = c(before = 1, after = 0, line = 1.25),
   symbols = TRUE,
   na = "",
-  autofit = TRUE,
+  digits = NULL,
+  fmt = NULL,
+  autofit = "window",
+  newpara = TRUE,
   ...,
   wrd = NULL
 )
@@ -73,6 +80,7 @@ toWrd(x, font = NULL, ..., wrd = NULL)
   rowtitle = NULL,
   labels = NULL,
   digits = NULL,
+  fmt = NULL,
   align = NULL,
   ...,
   wrd = NULL
@@ -151,12 +159,18 @@ toWrd(x, font = NULL, ..., wrd = NULL)
 vectors and arbitrary objects (converted via \code{capture}-like behavior).}
 
 \item{font}{Optional font specification (list or object of class \code{"font"}).
-If \code{"fix"}, a fixed-width font is used.}
+\code{"fix"} is the format for R output: for text the paragraph style
+\code{"R Output"}, for tables its font, see Fixed format.}
 
 \item{...}{Additional arguments passed to methods. A \code{bookmark}
 argument is handled by the generic for all methods, see Bookmarks.}
 
 \item{wrd}{A Word COM object. Defaults to the last active Word instance.}
+
+\item{newpara}{logical, end the output with a paragraph mark. Default
+\code{TRUE} for tables, pictures and printed output, \code{FALSE} for
+text. Tables need it, as Word merges directly adjacent tables; the text
+following a picture starts on a new line with the former alignment.}
 
 \item{para}{paragraph format}
 
@@ -164,8 +178,11 @@ argument is handled by the generic for all methods, see Bookmarks.}
 
 \item{bullet}{for bullet style}
 
-\item{digits}{for non-character matrices: passed to \code{format()},
-which formats all cells with a common number of decimals.}
+\item{digits, fmt}{number format, passed to \code{pharos::fm()}: for the
+data.frame method applied to the numeric columns (recycled over them),
+for matrices and tables to all cells. \code{digits} is the number of
+decimals (default: as many as the data need), \code{fmt} a format code
+such as \code{"\%"} or a \code{Style}.}
 
 \item{naForm, verbose}{for \code{TMod} tables (\code{alloy::tMod()}):
 passed to its \code{format()} method, as is \code{digits}.}
@@ -180,7 +197,9 @@ map can serve several tables), or a function taking and returning the
 names. For \code{TMod} it applies to coefficients and statistics.}
 
 \item{align}{character vector, one per column: "l", "r", "c" or "d"
-(decimal). Default: first column "l", others "d".}
+(decimal), recycled. Default: first column "l", the others "d" if
+they hold numbers (also formatted ones like \code{"-1.2 ***"} or
+\code{"12 (34.5\%)"}), else "l".}
 
 \item{indent}{string replacing the leading blanks of the level rows of
 categorical variables in a \code{TOne} table (blanks would be trimmed).}
@@ -191,8 +210,9 @@ the table, in a font 2 pt smaller.}
 \item{halign}{alignment of the header cells of decimal columns ("l", "c", "r").}
 
 \item{decpos}{numeric, position of the decimal tab in points from the left
-text boundary of the cell, recycled over the "d" columns. Default: the
-column content is centred on an estimated decimal position.}
+text boundary of the cell, recycled over the "d" columns. \code{NULL}
+or \code{NA}: the column content is centred on an estimated decimal
+position.}
 
 \item{spacing}{paragraph spacing: \code{before}, \code{after} (points) and
 \code{line} (multiple of single line spacing).}
@@ -202,7 +222,10 @@ a named character vector (pattern = replacement, perl regex).}
 
 \item{na}{string used for NA values.}
 
-\item{autofit}{logical, fit columns to content and then to window width.}
+\item{autofit}{column widths: \code{"window"} (default) fits the
+columns to their content and then the table to the window width,
+\code{"content"} (or \code{TRUE}) to the content only, \code{"none"}
+(or \code{FALSE}) keeps Word's equal widths.}
 
 \item{rownames}{logical, write the row names as first column.
 Default: \code{TRUE} if \code{x} has row names.}
@@ -220,9 +243,6 @@ Windows) or \code{"svg"} (vector, Word 2016 or later).}
 \item{res}{resolution of png pictures in dpi.}
 
 \item{pointsize}{base font size of the plot.}
-
-\item{newpara}{logical, end a picture with a paragraph mark (the text
-following it starts on a new line with the former alignment).}
 }
 \value{
 Invisibly the result of the method, with \code{bookmark} the
@@ -241,6 +261,11 @@ to text using an internal capture mechanism.
 Formatting options such as paragraph style, font, and bullet lists can be
 applied via method-specific arguments.
 
+Text: the elements of a character vector become paragraphs;
+the last one ends with a paragraph mark only with \code{newpara = TRUE}
+(or a final \code{"\\n"}), so that text can be continued. Printed
+output (the default method) always ends with one.
+
 \code{TMod} tables: the coefficients and, separated by a rule,
 the model statistics, all model columns aligned at the decimal point.
 The header of the first column is \code{rowtitle}.
@@ -256,6 +281,21 @@ flattened with \code{ftable()} first.
 Pictures: \code{align} is one of \code{"c"} (default),
 \code{"l"} or \code{"r"}.
 }
+\section{Fixed format}{
+
+Text written with \code{font = "fix"}, e.g. printed R output, gets the
+paragraph style \code{"R Output"}. If the document (or its template)
+has a style of that name, it is used as it is, so it can be designed in
+Word. Otherwise it is created as Consolas 10 pt, line spacing 1.25, no
+space before and after, without spell checking. Name and defaults can be
+changed, also partially:
+\preformatted{
+options(pons.fixstyle = list(name = "R Output", font = "Consolas",
+                             size = 10, line = 1.25, before = 0,
+                             after = 0))
+}
+}
+
 \section{Bookmarks}{
 
 With \code{bookmark = "name"} the output is enclosed in a Word bookmark.

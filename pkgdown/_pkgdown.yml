@@ -66,6 +66,8 @@ reference:
   # word.navigation -- Moving the selection
   - wrdGoto
   - wrdSymbolMap
+  - wrdPlot
+  - xtoWrd
 
 - title: Excel Sessions
   desc: >

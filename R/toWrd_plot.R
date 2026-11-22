@@ -44,8 +44,10 @@ wrdPlot <- function(expr, env = parent.frame()) {
 #'   Windows) or \code{"svg"} (vector, Word 2016 or later).
 #' @param res resolution of png pictures in dpi.
 #' @param pointsize base font size of the plot.
-#' @param newpara logical, end a picture with a paragraph mark (the text
-#'   following it starts on a new line with the former alignment).
+#' @param newpara logical, end the output with a paragraph mark. Default
+#'   \code{TRUE} for tables, pictures and printed output, \code{FALSE} for
+#'   text. Tables need it, as Word merges directly adjacent tables; the text
+#'   following a picture starts on a new line with the former alignment.
 #' @details Pictures: \code{align} is one of \code{"c"} (default),
 #'   \code{"l"} or \code{"r"}.
 #' @rdname toWrd

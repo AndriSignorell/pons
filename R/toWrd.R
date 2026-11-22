@@ -8,13 +8,27 @@
 #' @param x Object to be written to Word. Supported types include character
 #'   vectors and arbitrary objects (converted via \code{capture}-like behavior).
 #' @param font Optional font specification (list or object of class \code{"font"}).
-#'   If \code{"fix"}, a fixed-width font is used.
+#'   \code{"fix"} is the format for R output: for text the paragraph style
+#'   \code{"R Output"}, for tables its font, see Fixed format.
 #' @param ... Additional arguments passed to methods. A \code{bookmark}
 #'   argument is handled by the generic for all methods, see Bookmarks.
 #' @param wrd A Word COM object. Defaults to the last active Word instance.
 #'
 #' @return Invisibly the result of the method, with \code{bookmark} the
 #'   bookmark name.
+#'
+#' @section Fixed format:
+#' Text written with \code{font = "fix"}, e.g. printed R output, gets the
+#' paragraph style \code{"R Output"}. If the document (or its template)
+#' has a style of that name, it is used as it is, so it can be designed in
+#' Word. Otherwise it is created as Consolas 10 pt, line spacing 1.25, no
+#' space before and after, without spell checking. Name and defaults can be
+#' changed, also partially:
+#' \preformatted{
+#' options(pons.fixstyle = list(name = "R Output", font = "Consolas",
+#'                              size = 10, line = 1.25, before = 0,
+#'                              after = 0))
+#' }
 #'
 #' @section Bookmarks:
 #' With \code{bookmark = "name"} the output is enclosed in a Word bookmark.
@@ -61,29 +75,47 @@ toWrd <- function(x, font = NULL, ..., wrd = NULL) {
 }
 
 #' @rdname toWrd
+#' @method toWrd summaryDefault
+#' @export
+toWrd.summaryDefault <- function(x, font = NULL, ..., wrd = NULL) {
+  # summary() of a vector inherits from "table", but is printed output
+  toWrd.default(x, font = font, ..., wrd = wrd)
+}
+
+#' @rdname toWrd
 #' @method toWrd default
 #' @export
-toWrd.default <- function(x, font = NULL, ..., wrd = NULL) {
+toWrd.default <- function(x, font = NULL, newpara = TRUE, ..., wrd = NULL) {
   
-  wrd <- .resolveWrd(wrd)
-  
-  toWrd.character(x = .captOut(x), font = font, ..., wrd = wrd)
-  invisible()
+  # printed output is a block of its own: end it with a paragraph mark
+  toWrd.character(x = .captOut(x), font = font, newpara = newpara, ...,
+                  wrd = wrd)
 }
 
 
 #' @param para paragraph format
 #' @param style style template name
 #' @param bullet for bullet style
+#' @details Text: the elements of a character vector become paragraphs;
+#'   the last one ends with a paragraph mark only with \code{newpara = TRUE}
+#'   (or a final \code{"\\n"}), so that text can be continued. Printed
+#'   output (the default method) always ends with one.
 #' @rdname toWrd
 #' @method toWrd character
 #' @export
 toWrd.character <- function(x, font = NULL, para = NULL, 
-                            style = NULL, bullet=FALSE, ..., wrd = NULL) {
+                            style = NULL, bullet = FALSE, newpara = FALSE,
+                            ..., wrd = NULL) {
   
-  wrd <- .resolveWrd(wrd)
+  # "fix" is the paragraph style "R Output" (see options(pons.fixstyle))
+  fix  <- identical(font, "fix")
+  font <- if (fix) NULL else .wrdFontSpec(font)
+  wrd  <- .resolveWrd(wrd)
+  if (fix && is.null(style)) style <- .wrdFixStyle(wrd)
   
-  .wrdInsertAfter(paste(x, collapse = "\n"), wrd = wrd)
+  txt <- paste(x, collapse = "\n")
+  if (newpara) txt <- paste0(txt, "\n")
+  .wrdInsertAfter(txt, wrd = wrd)
   
   if (!is.null(style))
     wrdStyle(wrd) <- style
@@ -91,14 +123,7 @@ toWrd.character <- function(x, font = NULL, para = NULL,
   if (!is.null(para))
     wrdPara(wrd) <- para
   
-  
-  if(identical(font, "fix")){
-    # font <- DescToolsOptions("fixedfont")
-    font <- NULL
-    if(is.null(font))
-      font <- structure(list(name="Courier New", size=8), class="font")
-  }
-  
+
   if(!is.null(font)){
     currfont <- wrdFont(wrd)
     wrdFont(wrd) <- font
@@ -117,6 +142,54 @@ toWrd.character <- function(x, font = NULL, para = NULL,
 
 
 # == internal helper functions =============================================
+
+#' @noRd
+.fixStyleSpec <- function() {
+  # the "fix" format: defaults, partially overridden by options(pons.fixstyle)
+  utils::modifyList(
+    list(name = "R Output", font = "Consolas", size = 10,
+         line = 1.25, before = 0, after = 0),
+    as.list(.getOptionLocal("fixstyle", list())))
+}
+
+
+#' @noRd
+.wrdFixStyle <- function(wrd) {
+  # the paragraph style for font = "fix": an existing style of that name
+  # (e.g. from the document template) is used as it is, else it is created
+  # from .fixStyleSpec()
+  spec   <- .fixStyleSpec()
+  styles <- wrd[["ActiveDocument"]][["Styles"]]
+  found  <- tryCatch({ styles$Item(spec$name); TRUE },
+                     error = function(e) FALSE)
+  if (!found) {
+    st <- styles$Add(Name = spec$name, Type = wdConst$wdStyleTypeParagraph)
+    st[["BaseStyle"]]  <- wdConst$wdStyleNormal
+    st[["NoProofing"]] <- TRUE                 # no spell checking of code
+    fnt <- st[["Font"]]
+    fnt[["Name"]] <- spec$font
+    fnt[["Size"]] <- spec$size
+    .wrdSpacing(st[["ParagraphFormat"]],
+                c(before = spec$before, after = spec$after, line = spec$line))
+  }
+  spec$name
+}
+
+
+#' @noRd
+.wrdFontSpec <- function(font, default = NULL) {
+  # font as list(name, size, ...): "fix" is the fixed width font, NULL the
+  # default; checked before anything is written to Word
+  if (is.null(font)) return(default)
+  if (identical(font, "fix")) {
+    spec <- .fixStyleSpec()
+    return(structure(list(name = spec$font, size = spec$size), class = "font"))
+  }
+  if (!is.list(font))
+    stop('font must be a list(name = , size = ), "fix" or NULL', call. = FALSE)
+  font
+}
+
 
 
 #' @noRd

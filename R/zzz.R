@@ -23,7 +23,7 @@ utils::globalVariables("wdConst")
 #' @importFrom bedrock setNamesX
 #' @importFrom readxl read_xlsx
 #' @importFrom writexl write_xlsx
-#' @importFrom pharos strLeft strTrim
+#' @importFrom pharos fm strLeft strTrim
 #'   
 #' @import RDCOMClient
 NULL           

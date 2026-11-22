@@ -119,3 +119,24 @@ test_that(".relabel rejects unnamed labels and wrong length functions", {
   expect_error(pons:::.relabel("a", list(a = "b")), "named character")
   expect_error(pons:::.relabel(c("a", "b"), function(x) "z"), "one label")
 })
+
+
+test_that("default alignment: decimal only for columns holding numbers", {
+  da <- pons:::.wrdDefaultAlign
+  m <- cbind(Nr = c("1", "2"), Class = c("fac", "num"),
+             Est = c("−5.248 ***", "0.430 *"), NAs = c(".", "3"),
+             Lab = c("-", "-"), P = c("<0.001", "0.04"),
+             Pct = c("12 (34.5%)", ""), Lev = c("(3): 1-0-5yrs", ""),
+             Empty = c("", ""), Neg = c("-1.5", "–"))
+  expect_identical(da(m), c("l", "l", "d", "d", "l", "d", "d", "l", "l", "d"))
+  expect_identical(da(matrix("a", 2, 1)), "l")
+})
+
+test_that("autofit: logical shortcuts and modes", {
+  af <- pons:::.wrdAutofit
+  expect_identical(af(TRUE), "content")
+  expect_identical(af(FALSE), "none")
+  expect_identical(af("window"), "window")
+  expect_identical(af("cont"), "content")
+  expect_error(af("wide"))
+})

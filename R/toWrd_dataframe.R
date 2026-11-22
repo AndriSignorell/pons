@@ -1,35 +1,51 @@
 
 #' @param align character vector, one per column: "l", "r", "c" or "d"
-#'   (decimal). Default: first column "l", others "d".
+#'   (decimal), recycled. Default: first column "l", the others "d" if
+#'   they hold numbers (also formatted ones like \code{"-1.2 ***"} or
+#'   \code{"12 (34.5\%)"}), else "l".
 #' @param halign alignment of the header cells of decimal columns ("l", "c", "r").
 #' @param decpos numeric, position of the decimal tab in points from the left
-#'   text boundary of the cell, recycled over the "d" columns. Default: the
-#'   column content is centred on an estimated decimal position.
+#'   text boundary of the cell, recycled over the "d" columns. \code{NULL}
+#'   or \code{NA}: the column content is centred on an estimated decimal
+#'   position.
 #' @param spacing paragraph spacing: \code{before}, \code{after} (points) and
 #'   \code{line} (multiple of single line spacing).
 #' @param symbols \code{TRUE} uses \code{wrdSymbolMap()}, \code{FALSE} none, or
 #'   a named character vector (pattern = replacement, perl regex).
 #' @param na string used for NA values.
-#' @param autofit logical, fit columns to content and then to window width.
+#' @param digits,fmt number format, passed to \code{pharos::fm()}: for the
+#'   data.frame method applied to the numeric columns (recycled over them),
+#'   for matrices and tables to all cells. \code{digits} is the number of
+#'   decimals (default: as many as the data need), \code{fmt} a format code
+#'   such as \code{"\%"} or a \code{Style}.
+#' @param autofit column widths: \code{"window"} (default) fits the
+#'   columns to their content and then the table to the window width,
+#'   \code{"content"} (or \code{TRUE}) to the content only, \code{"none"}
+#'   (or \code{FALSE}) keeps Word's equal widths.
 #' @rdname toWrd
 #' @method toWrd data.frame
 #' @export
 toWrd.data.frame <- function(x, font = list(name = "Arial Narrow", size = 10),
                              align = NULL, halign = "c", decpos = NULL,
                              spacing = c(before = 1, after = 0, line = 1.25),
-                             symbols = TRUE, na = "", autofit = TRUE,
+                             symbols = TRUE, na = "", digits = NULL,
+                             fmt = NULL, autofit = "window", newpara = TRUE,
                              ..., wrd = NULL) {
   
-  wrd <- .resolveWrd(wrd)
+  font <- .wrdFontSpec(font, default = list(name = "Arial Narrow", size = 10))
+  wrd  <- .resolveWrd(wrd)
   
   nc <- ncol(x)
-  if (is.null(align)) align <- c("l", rep("d", nc - 1L))
+  autofit <- .wrdAutofit(autofit)
+  
+  cells <- .wrdTabCells(x, symbols = symbols, na = na, digits = digits,
+                        fmt = fmt)
+  m     <- cells$body
+  
+  if (is.null(align)) align <- .wrdDefaultAlign(m)
   align <- rep_len(align, nc)
   stopifnot(all(align %in% c("l", "c", "r", "d")),
             length(halign) == 1L, halign %in% c("l", "c", "r"))
-  
-  cells <- .wrdTabCells(x, symbols = symbols, na = na)
-  m     <- cells$body
   lines <- .wrdTabLines(cells)
   rng   <- .wrdInsertRange(paste(lines, collapse = "\r"), wrd = wrd)
   tab   <- rng$ConvertToTable(Separator  = 1L,             # wdSeparateByTabs
@@ -45,10 +61,8 @@ toWrd.data.frame <- function(x, font = list(name = "Arial Narrow", size = 10),
   fnt[["Size"]] <- font$size
   .wrdSpacing(trng[["ParagraphFormat"]], spacing)
   
-  if (autofit) {
-    tab$AutoFitBehavior(1L)   # wdAutoFitContent
-    tab$AutoFitBehavior(2L)   # wdAutoFitWindow
-  }
+  if (autofit != "none") tab$AutoFitBehavior(1L)    # wdAutoFitContent
+  if (autofit == "window") tab$AutoFitBehavior(2L)  # wdAutoFitWindow
   
   # header: bold, top + bottom border; last row: bottom border
   # NB: never assign through a property chain like hdr[["Range"]][["Font"]][[.]],
@@ -63,10 +77,10 @@ toWrd.data.frame <- function(x, font = list(name = "Arial Narrow", size = 10),
   # column alignment
   alg   <- c(l = 0L, c = 1L, r = 2L)              # wdAlignParagraph*
   dcols <- which(align == "d")
-  if (length(dcols) && is.null(decpos))
-    decpos <- vapply(dcols, function(j)
-      .decTabPos(m[, j], tab$Columns(j)[["Width"]], font$size), numeric(1))
-  decpos <- rep_len(decpos, length(dcols))
+  decpos <- rep_len(if (is.null(decpos)) NA_real_ else decpos, length(dcols))
+  for (k in which(is.na(decpos)))
+    decpos[k] <- .decTabPos(m[, dcols[k]], tab$Columns(dcols[k])[["Width"]],
+                            font$size)
   
   for (j in seq_len(nc)) {
     tab$Columns(j)$Select()
@@ -84,9 +98,14 @@ toWrd.data.frame <- function(x, font = list(name = "Arial Narrow", size = 10),
     }
   }
   
+  # fit again: the content of decimal columns now sits at its tab stop
+  if (autofit == "content") tab$AutoFitBehavior(1L)
+  
   # cursor behind the table
   tab$Range()$Select()
   wrd[["Selection"]]$Collapse(Direction = wdConst$wdCollapseEnd)
+  # keep an empty paragraph behind the table: Word merges adjacent tables
+  if (newpara) wrd[["Selection"]]$TypeParagraph()
   
   invisible(tab)
 }
@@ -152,9 +171,39 @@ wrdSymbolMap <- function() {
 }
 
 #' @noRd
-.wrdTabCells <- function(x, symbols = TRUE, na = "") {
-  # cell content as character matrix: NA -> na, trimmed, no tabs/linebreaks
-  # (they would split cells/rows), symbols replaced
+.wrdAutofit <- function(autofit) {
+  # TRUE / FALSE are short for "content" / "none"
+  if (isTRUE(autofit)) return("content")
+  if (isFALSE(autofit)) return("none")
+  match.arg(autofit, c("window", "content", "none"))
+}
+
+#' @noRd
+.wrdDefaultAlign <- function(m) {
+  # first column left, the others decimal if every cell starts with a
+  # number (sign, relation as in "<0.001", leading "." allowed), else left.
+  # Empty cells and NA placeholders ("-", ".", dash) do not count.
+  isnum <- apply(m, 2L, function(v) {
+    v <- trimws(v[!is.na(v)])
+    v <- v[!grepl("^[-.\u2013\u2212]?$", v, perl = TRUE)]
+    length(v) > 0L &&
+      all(grepl("^[<>\u2264\u2265]?\\s?[-+\u2212]?\\.?[0-9]", v, perl = TRUE))
+  })
+  c("l", unname(ifelse(isnum, "d", "l"))[-1L])
+}
+
+#' @noRd
+.wrdTabCells <- function(x, symbols = TRUE, na = "", digits = NULL,
+                         fmt = NULL) {
+  # cell content as character matrix: numbers formatted by fm(), NA -> na,
+  # trimmed, no tabs/linebreaks (they would split cells/rows), symbols
+  # replaced
+  num <- which(vapply(x, is.numeric, logical(1)))
+  if (length(num)) {
+    digits <- if (is.null(digits)) list(NULL) else rep_len(digits, length(num))
+    x[num] <- Map(function(v, d) as.character(unclass(fm(v, digits = d, fmt = fmt))),
+                  x[num], digits)
+  }
   m <- as.matrix(x)
   if (is.null(dim(m))) m <- matrix(m, nrow = NROW(x))
   m[is.na(m)] <- na

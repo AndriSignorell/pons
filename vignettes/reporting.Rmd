@@ -42,7 +42,16 @@ wrd <- newWrd()
 
 Text is inserted at the cursor. `style` takes a Word style, preferably as
 built-in constant, as the style names depend on the language of Word
-("Heading 1", "Überschrift 1"):
+("Heading 1", "Überschrift 1").
+
+`font = "fix"` is meant for R output: it writes the text in the paragraph
+style "R Output" (Consolas 10 pt), which pons creates if the document does
+not have it. Define the style in Word or your template to change the look
+of all R output at once, or set other defaults in R before its first use:
+
+```{r fixstyle}
+options(pons.fixstyle = list(font = "Inconsolata", size = 9))
+```
 
 ```{r text}
 toWrd("Infertility after abortion\n", style = wdConst$wdStyleTitle)
@@ -53,10 +62,13 @@ toWrd(c("Matched case-control study, 248 women:",
         "risk factors: age, parity, induced and spontaneous abortions",
         ""), bullet = TRUE)
 
-# printed R output in a fixed font: objects are printed, for functions
-# that only print (as str()) capture the output first
+# printed R output in a fixed font, ending with a paragraph mark: objects
+# are printed, for functions that only print (as str()) capture the output
+# first and end the text with newpara = TRUE (or a final "\n")
 toWrd(summary(infert$age), font = "fix")
-toWrd(capture.output(str(infert[, 1:6])), font = "fix")
+toWrd(capture.output(str(infert[, 1:6])), font = "fix", newpara = TRUE)
+
+toWrd(abstract(infert), autofit=TRUE)
 ```
 
 
@@ -76,7 +88,7 @@ t1 <- tOne(d[, c("age", "parity", "education", "induced", "spontaneous")],
            groups = d$case)
 
 toWrd("Study population\n", style = wdConst$wdStyleHeading1)
-toWrd(t1, bookmark = "bmtTableOne")
+toWrd(t1, bookmark = "bmtTableOne", autofit=TRUE)
 ```
 
 Options: `indent` (string for the indentation of the levels, default
@@ -91,17 +103,18 @@ toWrd(t1, indent = "    ", legend = FALSE,
 ## 3  Frequency tables and matrices
 
 Tables are written like matrices, 1-dimensional ones as a frequency
-column. `labels` relabels the row names, `digits` sets the common number
-of decimals:
+column. `labels` relabels the row names; numbers are formatted by
+`pharos::fm()`, so `digits` (decimals) and `fmt` (e.g. `"%"` or a `Style`)
+work as there:
 
 ```{r table}
 tab <- table(education = d$education, case = d$case)
-toWrd(tab, labels = c("0-5yrs"  = "0–5 years",
-                      "6-11yrs" = "6–11 years",
+toWrd(tab, labels = c("0-5yrs"  = "0\u20135 years",
+                      "6-11yrs" = "6\u201311 years",
                       "12+ yrs" = "12 years or more"))
 
-# row percentages
-toWrd(prop.table(tab, 1) * 100, digits = 1, rowtitle = "Education (%)")
+# row percentages, formatted by pharos::fm()
+toWrd(prop.table(tab, 1), fmt = "%", digits = 1, rowtitle = "Education")
 
 # 1-dimensional
 toWrd(table(parity = d$parity), freqtitle = "n")
@@ -133,7 +146,7 @@ lbl <- c("(Intercept)" = "Intercept",
          parity      = "Parity",
          induced     = "Induced abortions",
          spontaneous = "Spontaneous abortions",
-         McFadden    = "McFadden R²")
+         McFadden    = "McFadden R\u00B2")
 
 toWrd("Risk factors\n", style = wdConst$wdStyleHeading1)
 toWrd(tMod(full = fit1, reduced = fit2), labels = lbl,
@@ -148,8 +161,9 @@ toWrd(tMod(full = fit1, reduced = fit2), labels = lbl, verbose = TRUE,
 ## 5  Any data.frame
 
 The table layout used above is that of the data.frame method, which can be
-used directly. By default the first column is left aligned and all others
-are aligned at the decimal point; the header has a rule above and below,
+used directly. By default the first column is left aligned, columns
+holding numbers are aligned at the decimal point and text columns left;
+the header has a rule above and below,
 the table one at its end.
 
 ```{r dataframe}
@@ -164,6 +178,13 @@ res <- data.frame(
 toWrd(res)
 ```
 
+Numeric columns are formatted by `pharos::fm()` as well: `digits`
+(recycled over the numeric columns) and `fmt`.
+
+```{r dataframe-numeric}
+toWrd(data.frame(Factor = lbl[rownames(or)], or, check.names = FALSE), digits = 2)
+```
+
 The layout options:
 
 ```{r dataframe-options}
@@ -173,8 +194,8 @@ toWrd(res,
       halign  = "r",                     # header of the decimal columns
       decpos  = c(20, 15),               # decimal tab positions (points)
       spacing = c(before = 0, after = 0, line = 1),
-      na      = "–",
-      autofit = TRUE)
+      na      = "\u2013",
+      autofit = "content")               # "window" (default), "none"
 ```
 
 Before writing, `symbols` replaces character sequences by their
@@ -187,7 +208,7 @@ extended or replaced, `symbols = FALSE` switches it off:
 wrdSymbolMap()
 
 toWrd(data.frame(Test = "chi2 => p <= 0.05", Diff = "-1.2 +/- 0.3"),
-      symbols = c(wrdSymbolMap(), "chi2" = "χ²"))
+      symbols = c(wrdSymbolMap(), "chi2" = "\u03C7\u00B2"))
 
 toWrd(res, symbols = FALSE)
 ```

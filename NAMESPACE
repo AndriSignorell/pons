@@ -9,6 +9,7 @@ S3method(toWrd,default)
 S3method(toWrd,ggplot)
 S3method(toWrd,matrix)
 S3method(toWrd,recordedplot)
+S3method(toWrd,summaryDefault)
 S3method(toWrd,table)
 S3method(toWrd,trellis)
 S3method(xlView,array)
@@ -52,6 +53,7 @@ export(xxlView)
 import(RDCOMClient)
 importFrom(bedrock,setNamesX)
 importFrom(pharos,
+  fm,
   strLeft,
   strTrim
 )

@@ -12,7 +12,8 @@ toWrd.TOne <- function(x, font = list(name = "Arial Narrow", size = 10),
                        align = NULL, indent = strrep("\u00A0", 3),
                        legend = TRUE, ..., wrd = NULL) {
 
-  wrd <- .resolveWrd(wrd)
+  font <- .wrdFontSpec(font, default = list(name = "Arial Narrow", size = 10))
+  wrd  <- .resolveWrd(wrd)
 
   m   <- unclass(x)
   leg <- attr(m, "legend")

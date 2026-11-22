@@ -1,4 +1,4 @@
-# pons 0.0.0.925
+# pons 0.0.0.932
 
 ## New features
 
@@ -20,6 +20,11 @@
   Word bookmark; an existing bookmark is replaced in place, so re-running
   a script updates the report. `bookmark = TRUE` generates a name. The
   RStudio addins for text bookmarks use this mechanism.
+- `font = "fix"` writes text in the paragraph style "R Output" (Consolas
+  10 pt, line spacing 1.25, no space before/after, no spell checking),
+  created if the document has no such style, so it can be designed in
+  Word or a template. Name and defaults: `options(pons.fixstyle = )`.
+  Tables use its font. Formerly Courier New 8 pt was set directly.
 - Plots for Word: `toWrd()` inserts captured plotting code (`wrdPlot()`),
   recorded base graphics (`recordPlot()`), `ggplot` and `trellis` objects
   as pictures of a given size in cm (png, emf or svg), aligned and
@@ -46,6 +51,34 @@
   plots and updatable bookmarks.
 
 ## Bug fixes
+
+- `autofit` of the table methods: `"window"` (default, as before: content,
+  then window width), `"content"` (or `TRUE`, the table only as wide as
+  its content) or `"none"` (or `FALSE`). Formerly `TRUE` also stretched
+  the table to the window width.
+- Default alignment: only columns holding numbers are aligned at the
+  decimal point, text columns left; text in decimal columns had been
+  pushed to the tab stop and wrapped. `decpos = NA` estimates the position
+  like `NULL`.
+
+- Printed output (`toWrd.default()`, e.g. `summary()`) now ends with a
+  paragraph mark; the following output ran on in the same paragraph. Text
+  gets one with `newpara = TRUE`.
+
+- Tables written one after the other were merged by Word into one table
+  (and setting the alignment of its columns then failed with a COM
+  exception). A table is now followed by an empty paragraph
+  (`newpara = TRUE`).
+- Numbers are formatted consistently with `pharos::fm()`: `digits` (number
+  of decimals) and `fmt` (format code such as `"%"`, or a `Style`) for the
+  matrix and table methods and, applied to the numeric columns, for the
+  data.frame method. Formerly `digits` meant significant digits
+  (`format()`).
+
+- `font = "fix"` failed for all table methods; fonts are now resolved
+  centrally and checked before anything is written to Word.
+- `summary()` of a vector (class `summaryDefault`, inheriting from
+  `table`) was written as a table; it is written as printed text again.
 
 - The RStudio addin "To Word" pointed to the non-existent `ToWrd()`; it now
   calls the new `xtoWrd()`.

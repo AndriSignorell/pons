@@ -2,21 +2,18 @@
 #'   Default: \code{TRUE} if \code{x} has row names.
 #' @param rowtitle header of the row name column. Default: the name of the
 #'   row dimension (\code{names(dimnames(x))[1]}), else empty.
-#' @param digits for non-character matrices: passed to \code{format()},
-#'   which formats all cells with a common number of decimals.
 #' @rdname toWrd
 #' @method toWrd matrix
 #' @export
 toWrd.matrix <- function(x, font = list(name = "Arial Narrow", size = 10),
                          rownames = !is.null(base::rownames(x)),
                          rowtitle = NULL, labels = NULL, digits = NULL,
-                         align = NULL, ..., wrd = NULL) {
+                         fmt = NULL, align = NULL, ..., wrd = NULL) {
 
   # cell content as character, NAs preserved for the na argument
   m <- x
   if (!is.character(x)) {
-    m <- format(x, digits = digits, trim = TRUE)
-    m[is.na(x)] <- NA
+    m <- unclass(fm(x, digits = digits, fmt = fmt))   # NA stays NA
   }
 
   cn <- base::colnames(x)
