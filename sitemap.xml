@@ -1,5 +1,7 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>/404.html</loc></url>
+<url><loc>/articles/index.html</loc></url>
+<url><loc>/articles/reporting.html</loc></url>
 <url><loc>/authors.html</loc></url>
 <url><loc>/index.html</loc></url>
 <url><loc>/news/index.html</loc></url>
@@ -23,14 +25,17 @@
 <url><loc>/reference/wrdBookmarks.html</loc></url>
 <url><loc>/reference/wrdDeleteBookmark.html</loc></url>
 <url><loc>/reference/wrdGoto.html</loc></url>
+<url><loc>/reference/wrdPlot.html</loc></url>
 <url><loc>/reference/wrdRenameBookmark.html</loc></url>
 <url><loc>/reference/wrdReplaceBookmarkText.html</loc></url>
+<url><loc>/reference/wrdSymbolMap.html</loc></url>
 <url><loc>/reference/xlDataTransferDialog.html</loc></url>
 <url><loc>/reference/xlGetRange.html</loc></url>
 <url><loc>/reference/xlImport.html</loc></url>
 <url><loc>/reference/xlKill.html</loc></url>
 <url><loc>/reference/xlParseRange.html</loc></url>
 <url><loc>/reference/xlView.html</loc></url>
+<url><loc>/reference/xtoWrd.html</loc></url>
 <url><loc>/reference/xXlView.html</loc></url>
 </urlset>
 

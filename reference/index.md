@@ -31,6 +31,10 @@ makes a report updatable in place.
 - [`wrdReplaceBookmarkText()`](wrdReplaceBookmarkText.md) : Replace
   Bookmark Text
 - [`wrdGoto()`](wrdGoto.md) : Go to a Word Object
+- [`wrdSymbolMap()`](wrdSymbolMap.md) : Symbol Replacements for Word
+  Output
+- [`wrdPlot()`](wrdPlot.md) : Plots for Word
+- [`xtoWrd()`](xtoWrd.md) : Run toWrd() on selected text.
 
 ## Excel Sessions
 

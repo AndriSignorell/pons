@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pons</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.914</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.933</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,12 +36,21 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="pons-development-version">pons (development version)<a class="anchor" aria-label="anchor" href="#pons-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.0.0.932" id="pons-000932">pons 0.0.0.932<a class="anchor" aria-label="anchor" href="#pons-000932"></a></h2>
 <div class="section level3">
-<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<h3 id="new-features-0-0-0-932">New features<a class="anchor" aria-label="anchor" href="#new-features-0-0-0-932"></a></h3>
 <ul><li>Interface between R and Microsoft Word and Excel via the Component Object Model, supplying the Office layer of the DescToolsX package suite. Windows only; requires a local Office installation and <code>RDCOMClient</code>.</li>
 <li>
 <code><a href="../reference/toWrd.html">toWrd()</a></code> writes content of the common R classes into a running Word document, with control over font, paragraph format, style template and bullet lists.</li>
+<li>
+<code><a href="../reference/toWrd.html">toWrd()</a></code> methods for <code>data.frame</code>, <code>matrix</code>, <code>table</code>, <code>TOne</code> and <code>TMod</code> write formatted tables (header rules, decimal-tab alignment, paragraph spacing); <code><a href="../reference/wrdSymbolMap.html">wrdSymbolMap()</a></code> replaces <code>-</code>, <code>=&gt;</code>, <code>&lt;=</code> etc. by their typographic characters.</li>
+<li>
+<code>labels</code> for the <code>TMod</code>, <code>matrix</code> and <code>table</code> methods of <code><a href="../reference/toWrd.html">toWrd()</a></code>: a named character vector or a function relabels coefficients, statistics or row names.</li>
+<li>
+<code>toWrd(..., bookmark = "name")</code> encloses the output of any method in a Word bookmark; an existing bookmark is replaced in place, so re-running a script updates the report. <code>bookmark = TRUE</code> generates a name. The RStudio addins for text bookmarks use this mechanism.</li>
+<li>
+<code>font = "fix"</code> writes text in the paragraph style “R Output” (Consolas 10 pt, line spacing 1.25, no space before/after, no spell checking), created if the document has no such style, so it can be designed in Word or a template. Name and defaults: <code>options(pons.fixstyle = )</code>. Tables use its font. Formerly Courier New 8 pt was set directly.</li>
+<li>Plots for Word: <code><a href="../reference/toWrd.html">toWrd()</a></code> inserts captured plotting code (<code><a href="../reference/wrdPlot.html">wrdPlot()</a></code>), recorded base graphics (<code><a href="https://rdrr.io/r/grDevices/recordplot.html" class="external-link">recordPlot()</a></code>), <code>ggplot</code> and <code>trellis</code> objects as pictures of a given size in cm (png, emf or svg), aligned and bookmarkable (generated names start with <code>bmp</code>). The RStudio plot bookmark addins use this instead of the former <code>ToWrdPlot()</code>.</li>
 <li>Bookmark handling makes reports updatable in place: <code><a href="../reference/wrdAddBookmark.html">wrdAddBookmark()</a></code>, <code><a href="../reference/wrdBookmark.html">wrdBookmark()</a></code>, <code>renameBookmark()</code>, <code><a href="../reference/wrdDeleteBookmark.html">wrdDeleteBookmark()</a></code>, <code>bookmarkList()</code> and <code><a href="../reference/wrdGoto.html">wrdGoto()</a></code>. <code>replaceBookmarkText()</code> restores the bookmark that Word discards when the underlying text is replaced.</li>
 <li>
 <code><a href="../reference/xlGetRange.html">xlGetRange()</a></code> and <code><a href="../reference/xlParseRange.html">xlParseRange()</a></code> read an Excel selection - including disjoint multi-area selections - into a data frame, matrix, list or table, with header handling and per-column type detection.</li>
@@ -51,7 +60,29 @@
 <code><a href="../reference/xlView.html">xlView()</a></code> opens data frames, matrices, tables, vectors and nested lists in Excel, with methods for <code>lm</code> and <code>glm</code> that write the coefficient table with optional confidence intervals, ANOVA and fitted values.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="acknowledgements-development-version">Acknowledgements<a class="anchor" aria-label="anchor" href="#acknowledgements-development-version"></a></h3>
+<h3 id="documentation-0-0-0-932">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-0-0-932"></a></h3>
+<ul><li>New vignette “Reporting to Word with pons”: a short analysis of the <code>infert</code> data reported to Word, demonstrating all <code><a href="../reference/toWrd.html">toWrd()</a></code> options, plots and updatable bookmarks.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-0-0-932">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-0-0-932"></a></h3>
+<ul><li><p><code>autofit</code> of the table methods: <code>"window"</code> (default, as before: content, then window width), <code>"content"</code> (or <code>TRUE</code>, the table only as wide as its content) or <code>"none"</code> (or <code>FALSE</code>). Formerly <code>TRUE</code> also stretched the table to the window width.</p></li>
+<li><p>Default alignment: only columns holding numbers are aligned at the decimal point, text columns left; text in decimal columns had been pushed to the tab stop and wrapped. <code>decpos = NA</code> estimates the position like <code>NULL</code>.</p></li>
+<li><p>Printed output (<code><a href="../reference/toWrd.html">toWrd.default()</a></code>, e.g. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>) now ends with a paragraph mark; the following output ran on in the same paragraph. Text gets one with <code>newpara = TRUE</code>.</p></li>
+<li><p>Tables written one after the other were merged by Word into one table (and setting the alignment of its columns then failed with a COM exception). A table is now followed by an empty paragraph (<code>newpara = TRUE</code>).</p></li>
+<li><p>Numbers are formatted consistently with <code><a href="https://andrisignorell.github.io/pharos/reference/fm.html" class="external-link">pharos::fm()</a></code>: <code>digits</code> (number of decimals) and <code>fmt</code> (format code such as <code>"%"</code>, or a <code>Style</code>) for the matrix and table methods and, applied to the numeric columns, for the data.frame method. Formerly <code>digits</code> meant significant digits (<code><a href="https://rdrr.io/r/base/format.html" class="external-link">format()</a></code>).</p></li>
+<li><p><code>font = "fix"</code> failed for all table methods; fonts are now resolved centrally and checked before anything is written to Word.</p></li>
+<li><p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of a vector (class <code>summaryDefault</code>, inheriting from <code>table</code>) was written as a table; it is written as printed text again.</p></li>
+<li><p>The RStudio addin “To Word” pointed to the non-existent <code>ToWrd()</code>; it now calls the new <code><a href="../reference/xtoWrd.html">xtoWrd()</a></code>.</p></li>
+<li><p><code><a href="../reference/xlParseRange.html">xlParseRange()</a></code> failed on multi-area selections (internal calls used the non-existent argument <code>as =</code> instead of <code>output =</code>).</p></li>
+<li><p><code><a href="../reference/wrdSymbolMap.html">wrdSymbolMap()</a></code> was broken in non-UTF-8 locales: non-ASCII regex patterns given as argument tags were translated to <code>&lt;U+2264&gt;</code> text. The minus rule now also applies after a non-breaking space (<code>N = -3</code>).</p></li>
+<li><p>The internal output capture failed on literal constants (“bad argument”).</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="internal-0-0-0-932">Internal<a class="anchor" aria-label="anchor" href="#internal-0-0-0-932"></a></h3>
+<ul><li>Test suite for all COM-free parts (symbol map, table preparation, the <code><a href="../reference/toWrd.html">toWrd()</a></code> table methods with a mocked Word layer, <code><a href="../reference/xlParseRange.html">xlParseRange()</a></code>, type conversion, deparser, output capture).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="acknowledgements-0-0-0-932">Acknowledgements<a class="anchor" aria-label="anchor" href="#acknowledgements-0-0-0-932"></a></h3>
 <p>Parts of the code and documentation were reviewed with the help of large language models (OpenAI Codex, Anthropic Claude). Every suggestion was assessed, edited and verified by the maintainer, who remains solely responsible for the content of this package.</p>
 </div>
 </div>

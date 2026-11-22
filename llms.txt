@@ -171,6 +171,10 @@ makes a report updatable in place.
 - [`wrdReplaceBookmarkText()`](wrdReplaceBookmarkText.md) : Replace
   Bookmark Text
 - [`wrdGoto()`](wrdGoto.md) : Go to a Word Object
+- [`wrdSymbolMap()`](wrdSymbolMap.md) : Symbol Replacements for Word
+  Output
+- [`wrdPlot()`](wrdPlot.md) : Plots for Word
+- [`xtoWrd()`](xtoWrd.md) : Run toWrd() on selected text.
 
 ## Excel Sessions
 
@@ -213,3 +217,8 @@ Converting between the length units used by the Office object models.
   [`ptsToCm()`](cm_pts_conversion.md) : Convert Between Centimeters and
   Points
 
+# Articles
+
+### All vignettes
+
+- [Reporting to Word with pons](reporting.md):

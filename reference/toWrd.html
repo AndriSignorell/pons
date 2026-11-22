@@ -11,7 +11,7 @@ on the class of x."><meta property="og:image" content="/logo.png"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">pons</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.914</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.933</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,7 +36,7 @@ on the class of x."><meta property="og:image" content="/logo.png"></head><body>
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Insert Content into Microsoft Word</h1>
-      <small class="dont-index">Source: <a href="https://github.com/AndriSignorell/pons/blob/main/R/toWrd.R" class="external-link"><code>R/toWrd.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/AndriSignorell/pons/blob/main/R/toWrd.R" class="external-link"><code>R/toWrd.R</code></a>, <a href="https://github.com/AndriSignorell/pons/blob/main/R/toWrd_TMod.R" class="external-link"><code>R/toWrd_TMod.R</code></a>, <a href="https://github.com/AndriSignorell/pons/blob/main/R/toWrd_TOne.R" class="external-link"><code>R/toWrd_TOne.R</code></a>, and 3 more</small>
       <div class="d-none name"><code>toWrd.Rd</code></div>
     </div>
 
@@ -50,8 +50,11 @@ on the class of <code>x</code>.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">toWrd</span><span class="op">(</span><span class="va">x</span>, font <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span>, wrd <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Default S3 method</span></span>
+<span><span class="co"># S3 method for class 'summaryDefault'</span></span>
 <span><span class="fu">toWrd</span><span class="op">(</span><span class="va">x</span>, font <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span>, wrd <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Default S3 method</span></span>
+<span><span class="fu">toWrd</span><span class="op">(</span><span class="va">x</span>, font <span class="op">=</span> <span class="cn">NULL</span>, newpara <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span>, wrd <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'character'</span></span>
 <span><span class="fu">toWrd</span><span class="op">(</span></span>
@@ -60,6 +63,136 @@ on the class of <code>x</code>.</p>
 <span>  para <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  bullet <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  newpara <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  wrd <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'TMod'</span></span>
+<span><span class="fu">toWrd</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  font <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Arial Narrow"</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  naForm <span class="op">=</span> <span class="st">"-"</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  rowtitle <span class="op">=</span> <span class="st">""</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  wrd <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'TOne'</span></span>
+<span><span class="fu">toWrd</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  font <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Arial Narrow"</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
+<span>  align <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  indent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/strrep.html" class="external-link">strrep</a></span><span class="op">(</span><span class="st">" "</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>  legend <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  wrd <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'data.frame'</span></span>
+<span><span class="fu">toWrd</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  font <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Arial Narrow"</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
+<span>  align <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  halign <span class="op">=</span> <span class="st">"c"</span>,</span>
+<span>  decpos <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  spacing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>before <span class="op">=</span> <span class="fl">1</span>, after <span class="op">=</span> <span class="fl">0</span>, line <span class="op">=</span> <span class="fl">1.25</span><span class="op">)</span>,</span>
+<span>  symbols <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  na <span class="op">=</span> <span class="st">""</span>,</span>
+<span>  digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  fmt <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  autofit <span class="op">=</span> <span class="st">"window"</span>,</span>
+<span>  newpara <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  wrd <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'matrix'</span></span>
+<span><span class="fu">toWrd</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  font <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Arial Narrow"</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
+<span>  rownames <span class="op">=</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="fu">base</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  rowtitle <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  fmt <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  align <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  wrd <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'table'</span></span>
+<span><span class="fu">toWrd</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  font <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"Arial Narrow"</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
+<span>  freqtitle <span class="op">=</span> <span class="st">"Freq"</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  wrd <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'WrdPlot'</span></span>
+<span><span class="fu">toWrd</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  font <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">15</span>,</span>
+<span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  asp <span class="op">=</span> <span class="fl">2</span><span class="op">/</span><span class="fl">3</span>,</span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"png"</span>, <span class="st">"emf"</span>, <span class="st">"svg"</span><span class="op">)</span>,</span>
+<span>  res <span class="op">=</span> <span class="fl">300</span>,</span>
+<span>  pointsize <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  align <span class="op">=</span> <span class="st">"c"</span>,</span>
+<span>  newpara <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  wrd <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'recordedplot'</span></span>
+<span><span class="fu">toWrd</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  font <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">15</span>,</span>
+<span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  asp <span class="op">=</span> <span class="fl">2</span><span class="op">/</span><span class="fl">3</span>,</span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"png"</span>, <span class="st">"emf"</span>, <span class="st">"svg"</span><span class="op">)</span>,</span>
+<span>  res <span class="op">=</span> <span class="fl">300</span>,</span>
+<span>  pointsize <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  align <span class="op">=</span> <span class="st">"c"</span>,</span>
+<span>  newpara <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  wrd <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'ggplot'</span></span>
+<span><span class="fu">toWrd</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  font <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">15</span>,</span>
+<span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  asp <span class="op">=</span> <span class="fl">2</span><span class="op">/</span><span class="fl">3</span>,</span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"png"</span>, <span class="st">"emf"</span>, <span class="st">"svg"</span><span class="op">)</span>,</span>
+<span>  res <span class="op">=</span> <span class="fl">300</span>,</span>
+<span>  pointsize <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  align <span class="op">=</span> <span class="st">"c"</span>,</span>
+<span>  newpara <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  wrd <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'trellis'</span></span>
+<span><span class="fu">toWrd</span><span class="op">(</span></span>
+<span>  <span class="va">x</span>,</span>
+<span>  font <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">15</span>,</span>
+<span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  asp <span class="op">=</span> <span class="fl">2</span><span class="op">/</span><span class="fl">3</span>,</span>
+<span>  type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"png"</span>, <span class="st">"emf"</span>, <span class="st">"svg"</span><span class="op">)</span>,</span>
+<span>  res <span class="op">=</span> <span class="fl">300</span>,</span>
+<span>  pointsize <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  align <span class="op">=</span> <span class="st">"c"</span>,</span>
+<span>  newpara <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  wrd <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -76,15 +209,24 @@ vectors and arbitrary objects (converted via <code>capture</code>-like behavior)
 
 <dt id="arg-font">font<a class="anchor" aria-label="anchor" href="#arg-font"></a></dt>
 <dd><p>Optional font specification (list or object of class <code>"font"</code>).
-If <code>"fix"</code>, a fixed-width font is used.</p></dd>
+<code>"fix"</code> is the format for R output: for text the paragraph style
+<code>"R Output"</code>, for tables its font, see Fixed format.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments passed to methods.</p></dd>
+<dd><p>Additional arguments passed to methods. A <code>bookmark</code>
+argument is handled by the generic for all methods, see Bookmarks.</p></dd>
 
 
 <dt id="arg-wrd">wrd<a class="anchor" aria-label="anchor" href="#arg-wrd"></a></dt>
 <dd><p>A Word COM object. Defaults to the last active Word instance.</p></dd>
+
+
+<dt id="arg-newpara">newpara<a class="anchor" aria-label="anchor" href="#arg-newpara"></a></dt>
+<dd><p>logical, end the output with a paragraph mark. Default
+<code>TRUE</code> for tables, pictures and printed output, <code>FALSE</code> for
+text. Tables need it, as Word merges directly adjacent tables; the text
+following a picture starts on a new line with the former alignment.</p></dd>
 
 
 <dt id="arg-para">para<a class="anchor" aria-label="anchor" href="#arg-para"></a></dt>
@@ -98,20 +240,167 @@ If <code>"fix"</code>, a fixed-width font is used.</p></dd>
 <dt id="arg-bullet">bullet<a class="anchor" aria-label="anchor" href="#arg-bullet"></a></dt>
 <dd><p>for bullet style</p></dd>
 
+
+<dt id="arg-digits-fmt">digits, fmt<a class="anchor" aria-label="anchor" href="#arg-digits-fmt"></a></dt>
+<dd><p>number format, passed to <code><a href="https://andrisignorell.github.io/pharos/reference/fm.html" class="external-link">pharos::fm()</a></code>: for the
+data.frame method applied to the numeric columns (recycled over them),
+for matrices and tables to all cells. <code>digits</code> is the number of
+decimals (default: as many as the data need), <code>fmt</code> a format code
+such as <code>"%"</code> or a <code>Style</code>.</p></dd>
+
+
+<dt id="arg-naform-verbose">naForm, verbose<a class="anchor" aria-label="anchor" href="#arg-naform-verbose"></a></dt>
+<dd><p>for <code>TMod</code> tables (<code>alloy::tMod()</code>):
+passed to its <code><a href="https://rdrr.io/r/base/format.html" class="external-link">format()</a></code> method, as is <code>digits</code>.</p></dd>
+
+
+<dt id="arg-rowtitle">rowtitle<a class="anchor" aria-label="anchor" href="#arg-rowtitle"></a></dt>
+<dd><p>header of the row name column. Default: the name of the
+row dimension (<code>names(dimnames(x))[1]</code>), else empty.</p></dd>
+
+
+<dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
+<dd><p>row labels for <code>TMod</code> tables and for the row names of
+matrices and tables: a named character vector <code>c(name = "label")</code>
+(names not found are left as they are, unused labels are ignored, so one
+map can serve several tables), or a function taking and returning the
+names. For <code>TMod</code> it applies to coefficients and statistics.</p></dd>
+
+
+<dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
+<dd><p>character vector, one per column: "l", "r", "c" or "d"
+(decimal), recycled. Default: first column "l", the others "d" if
+they hold numbers (also formatted ones like <code>"-1.2 ***"</code> or
+<code>"12 (34.5%)"</code>), else "l".</p></dd>
+
+
+<dt id="arg-indent">indent<a class="anchor" aria-label="anchor" href="#arg-indent"></a></dt>
+<dd><p>string replacing the leading blanks of the level rows of
+categorical variables in a <code>TOne</code> table (blanks would be trimmed).</p></dd>
+
+
+<dt id="arg-legend">legend<a class="anchor" aria-label="anchor" href="#arg-legend"></a></dt>
+<dd><p>logical, write the test legend of a <code>TOne</code> table below
+the table, in a font 2 pt smaller.</p></dd>
+
+
+<dt id="arg-halign">halign<a class="anchor" aria-label="anchor" href="#arg-halign"></a></dt>
+<dd><p>alignment of the header cells of decimal columns ("l", "c", "r").</p></dd>
+
+
+<dt id="arg-decpos">decpos<a class="anchor" aria-label="anchor" href="#arg-decpos"></a></dt>
+<dd><p>numeric, position of the decimal tab in points from the left
+text boundary of the cell, recycled over the "d" columns. <code>NULL</code>
+or <code>NA</code>: the column content is centred on an estimated decimal
+position.</p></dd>
+
+
+<dt id="arg-spacing">spacing<a class="anchor" aria-label="anchor" href="#arg-spacing"></a></dt>
+<dd><p>paragraph spacing: <code>before</code>, <code>after</code> (points) and
+<code>line</code> (multiple of single line spacing).</p></dd>
+
+
+<dt id="arg-symbols">symbols<a class="anchor" aria-label="anchor" href="#arg-symbols"></a></dt>
+<dd><p><code>TRUE</code> uses <code><a href="wrdSymbolMap.html">wrdSymbolMap()</a></code>, <code>FALSE</code> none, or
+a named character vector (pattern = replacement, perl regex).</p></dd>
+
+
+<dt id="arg-na">na<a class="anchor" aria-label="anchor" href="#arg-na"></a></dt>
+<dd><p>string used for NA values.</p></dd>
+
+
+<dt id="arg-autofit">autofit<a class="anchor" aria-label="anchor" href="#arg-autofit"></a></dt>
+<dd><p>column widths: <code>"window"</code> (default) fits the
+columns to their content and then the table to the window width,
+<code>"content"</code> (or <code>TRUE</code>) to the content only, <code>"none"</code>
+(or <code>FALSE</code>) keeps Word's equal widths.</p></dd>
+
+
+<dt id="arg-rownames">rownames<a class="anchor" aria-label="anchor" href="#arg-rownames"></a></dt>
+<dd><p>logical, write the row names as first column.
+Default: <code>TRUE</code> if <code>x</code> has row names.</p></dd>
+
+
+<dt id="arg-freqtitle">freqtitle<a class="anchor" aria-label="anchor" href="#arg-freqtitle"></a></dt>
+<dd><p>header of the frequency column of a 1-dimensional table.</p></dd>
+
+
+<dt id="arg-width-height">width, height<a class="anchor" aria-label="anchor" href="#arg-width-height"></a></dt>
+<dd><p>size of the picture in cm. <code>height</code> defaults to
+<code>width * asp</code>.</p></dd>
+
+
+<dt id="arg-asp">asp<a class="anchor" aria-label="anchor" href="#arg-asp"></a></dt>
+<dd><p>aspect ratio height/width used for the default height.</p></dd>
+
+
+<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
+<dd><p>file format: <code>"png"</code> (default), <code>"emf"</code> (vector,
+Windows) or <code>"svg"</code> (vector, Word 2016 or later).</p></dd>
+
+
+<dt id="arg-res">res<a class="anchor" aria-label="anchor" href="#arg-res"></a></dt>
+<dd><p>resolution of png pictures in dpi.</p></dd>
+
+
+<dt id="arg-pointsize">pointsize<a class="anchor" aria-label="anchor" href="#arg-pointsize"></a></dt>
+<dd><p>base font size of the plot.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Invisibly returns <code>NULL</code>.</p>
+    <p>Invisibly the result of the method, with <code>bookmark</code> the
+bookmark name.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The function inserts text into the current selection of a Word document.
 Character input is inserted directly, while other objects are first converted
 to text using an internal capture mechanism.</p>
-<p>UTF-8 strings may be converted to Latin-1 depending on system locale to avoid
-encoding issues in Word.</p>
 <p>Formatting options such as paragraph style, font, and bullet lists can be
 applied via method-specific arguments.</p>
+<p>Text: the elements of a character vector become paragraphs;
+the last one ends with a paragraph mark only with <code>newpara = TRUE</code>
+(or a final <code>"\n"</code>), so that text can be continued. Printed
+output (the default method) always ends with one.</p>
+<p><code>TMod</code> tables: the coefficients and, separated by a rule,
+the model statistics, all model columns aligned at the decimal point.
+The header of the first column is <code>rowtitle</code>.</p>
+<p><code>TOne</code> tables (<code>DescToolsX::tOne()</code>): the column header
+<code>"var"</code> is left empty, the group columns are right aligned and the
+p-values aligned at the decimal point.</p>
+<p>Tables: a 1-dimensional table is written as one column of
+frequencies, a 2-dimensional one like a matrix, higher dimensions are
+flattened with <code><a href="https://rdrr.io/r/stats/ftable.html" class="external-link">ftable()</a></code> first.</p>
+<p>Pictures: <code>align</code> is one of <code>"c"</code> (default),
+<code>"l"</code> or <code>"r"</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="fixed-format">Fixed format<a class="anchor" aria-label="anchor" href="#fixed-format"></a></h2>
+
+
+<p>Text written with <code>font = "fix"</code>, e.g. printed R output, gets the
+paragraph style <code>"R Output"</code>. If the document (or its template)
+has a style of that name, it is used as it is, so it can be designed in
+Word. Otherwise it is created as Consolas 10 pt, line spacing 1.25, no
+space before and after, without spell checking. Name and defaults can be
+changed, also partially:</p><div class="sourceCode"><pre><code><span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>pons.fixstyle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>name <span class="op">=</span> <span class="st">"R Output"</span>, font <span class="op">=</span> <span class="st">"Consolas"</span>,</span>
+<span>                             size <span class="op">=</span> <span class="fl">10</span>, line <span class="op">=</span> <span class="fl">1.25</span>, before <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>                             after <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+
+    </div>
+    <div class="section level2">
+    <h2 id="bookmarks">Bookmarks<a class="anchor" aria-label="anchor" href="#bookmarks"></a></h2>
+
+
+<p>With <code>bookmark = "name"</code> the output is enclosed in a Word bookmark.
+If the bookmark already exists in the document, its content (text and
+tables) is replaced in place. Re-running the same call, e.g. the whole
+analysis script, thus updates the report instead of appending to it.
+<code>bookmark = TRUE</code> creates a new name (<code>"bmt"</code>, for plots
+<code>"bmp"</code>, followed by 9 digits), returned invisibly. Names must start with a letter and consist
+of at most 40 letters, digits and underscores.</p>
     </div>
 
     <div class="section level2">
@@ -120,6 +409,10 @@ applied via method-specific arguments.</p>
 <span class="r-in"><span><span class="fu">toWrd</span><span class="op">(</span><span class="st">"Hello World"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">toWrd</span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">toWrd</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Line 1"</span>, <span class="st">"Line 2"</span><span class="op">)</span>, bullet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># updatable output: the second call replaces the first table</span></span></span>
+<span class="r-in"><span><span class="fu">toWrd</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">)</span>, bookmark <span class="op">=</span> <span class="st">"bmtCars"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">toWrd</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">mtcars</span><span class="op">)</span>, bookmark <span class="op">=</span> <span class="st">"bmtCars"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
