@@ -33,7 +33,6 @@ wrdGoto <- function(name,
                     wrd = NULL) {
   
   # do not remove, as add-ins mihgt need it even if not yet loaded
-  requireNamespace("pons")
   
   wrd <- .resolveWrd(wrd)
   

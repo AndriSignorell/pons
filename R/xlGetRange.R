@@ -212,8 +212,10 @@ xlImport <- function(xl = NULL) {
 #' @export
 xlGetRange <- function(xl = NULL, range = NULL) {
 
-  if (is.null(xl))
+  if (is.null(xl)) {
+    .requireCOM()
     xl <- RDCOMClient::COMCreate("Excel.Application", existing = TRUE)
+  }
 
   rng <- if (is.null(range)) xl$Selection() else xl$Range(range)
 

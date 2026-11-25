@@ -1,12 +1,36 @@
 
 
 
-wrdFont <- function(wrd) {
+#' Get or Set the Font in Word
+#'
+#' Reads or sets the font of the current selection in Word.
+#'
+#' @param wrd a Word COM object, by default the current session, see
+#'   [getWrd()]. For the replacement form a variable holding it.
+#' @param value a list with any of the elements `name`, `size`, `bold`,
+#'   `italic` and `color` (a `wdColor` constant from [wdConst]). Elements
+#'   left out are not changed.
+#'
+#' @return `wrdFont()` returns a list of class `"font"` with the elements
+#'   `name`, `size`, `bold`, `italic` and `color`.
+#'
+#' @seealso [wrdPara()], [wrdStyle()], [toWrd()] with its `font` argument
+#'
+#' @examples
+#' \dontrun{
+#' wrd <- getWrd()
+#' old <- wrdFont(wrd)
+#' wrdFont(wrd) <- list(name = "Arial", size = 12, bold = TRUE)
+#' toWrd("Bold Arial text.")
+#' wrdFont(wrd) <- old
+#' }
+#'
+#' @export
+wrdFont <- function(wrd = NULL) {
   
-  # returns the font object list: list(name, size, bold, italic) 
-  # on the current position
+  # the font at the current position
   
-  sel <- wrd[["Selection"]]
+  sel <- .resolveWrd(wrd)[["Selection"]]
   font <- sel[["Font"]]
   
   currfont <- list(
@@ -24,6 +48,8 @@ wrdFont <- function(wrd) {
 }
 
 
+#' @rdname wrdFont
+#' @export
 `wrdFont<-` <- function(wrd, value){
   
   sel <- wrd[["Selection"]]

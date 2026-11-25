@@ -1,10 +1,12 @@
 
 
 
+#' @rdname pons-addins
+#' @export
 dlgBookmark <- function(){
   
-  requireNamespace("pons")
-  requireNamespace("tcltk")
+  if (!requireNamespace("tcltk", quietly = TRUE))
+    stop("package 'tcltk' is required", call. = FALSE)
   
   .ManipBM <- function(action, newname=NULL) {
     

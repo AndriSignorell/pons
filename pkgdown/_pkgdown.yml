@@ -39,16 +39,38 @@ reference:
   - closeWrd
   # word.session.scope -- Scoped evaluation
   - withWrd
+  # office.process -- Process control
+  - officeKill
+
+- title: Word Documents
+  desc: >
+    Opening, saving and exporting documents, so that a report can be
+    opened, refilled and saved by a script.
+  contents:
+  # word.document -- Open, save, save as / export
+  - wrdOpen
 
 - title: Writing to Word
   desc: >
-    Inserting R content into a document and the constants needed to
-    address the Word object model.
+    Inserting R content, headings and breaks into a document, and the
+    constants needed to address the Word object model.
   contents:
   # word.output -- Content insertion
   - toWrd
+  - wrdPlot
+  - wrdHeading
+  - wrdSymbolMap
   # word.constants -- Word object model enumerations
   - wdConst
+
+- title: Word Formatting
+  desc: >
+    Reading and setting font, paragraph format and style of the selection.
+  contents:
+  # word.format -- Font, paragraph, style
+  - wrdFont
+  - wrdPara
+  - wrdStyle
 
 - title: Word Bookmarks
   desc: >
@@ -65,9 +87,6 @@ reference:
   - wrdReplaceBookmarkText
   # word.navigation -- Moving the selection
   - wrdGoto
-  - wrdSymbolMap
-  - wrdPlot
-  - xtoWrd
 
 - title: Excel Sessions
   desc: >
@@ -78,11 +97,18 @@ reference:
   - getXl
   - setXl
   - closeXl
-  - xxlView
   # excel.session.scope -- Scoped evaluation
   - withXl
-  # excel.session.process -- Process control
-  - xlKill
+
+- title: Excel Workbooks
+  desc: >
+    Opening, saving and exporting workbooks, and listing their named
+    ranges.
+  contents:
+  # excel.workbook -- Open, save, save as / export
+  - xlOpen
+  # excel.names -- Named ranges
+  - xlNamedRanges
 
 - title: Reading from Excel
   desc: >
@@ -103,12 +129,16 @@ reference:
   contents:
   # excel.view -- Viewing objects in Excel
   - xlView.glm
-  # excel.addin -- RStudio addin
-  - xxlView
 
-- title: Unit Conversion
+- title: Conversions
   desc: >
-    Converting between the length units used by the Office object models.
+    Cell references, Excel serial dates and the length units used by the
+    Office object models. None of these needs Office.
   contents:
+  # excel.reference -- A1 and R1C1 notation
+  - a1ToR1C1
+  - r1C1ToA1
+  # excel.date -- Serial dates
+  - xlDate
   # office.units -- Centimeters and typographic points
   - cm_pts_conversion

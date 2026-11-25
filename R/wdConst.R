@@ -19,12 +19,21 @@
 #' for Word enumerations.
 #'
 #' @examples
+#' # look up constants
+#' wdConst$wdCollapseEnd
+#' wdConst$wdAlignParagraphLeft
+#' head(names(wdConst))
+#' grep("^wdAlignParagraph", names(wdConst), value = TRUE)
+#'
 #' \dontrun{
-#' # Collapse selection to end of document
+#' wrd <- getWrd()
+#'
+#' # collapse selection to its end
 #' wrd[["Selection"]]$Collapse(Direction = wdConst$wdCollapseEnd)
 #'
-#' # Apply paragraph alignment
-#' wrd[["Selection"]]$ParagraphFormat()$Alignment <- wdConst$wdAlignParagraphLeft
+#' # apply paragraph alignment
+#' pf <- wrd[["Selection"]][["ParagraphFormat"]]
+#' pf[["Alignment"]] <- wdConst$wdAlignParagraphLeft
 #' }
 #'
 #' @seealso \code{\link{toWrd}}

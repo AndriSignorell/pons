@@ -1,10 +1,34 @@
 
 
-# Get and set ParagraphFormat
-
-wrdPara <- function(wrd) {
+#' Get or Set the Paragraph Format in Word
+#'
+#' Reads or sets the paragraph format of the current selection in Word:
+#' indents, spacing, alignment, line and page breaking.
+#'
+#' @param wrd a Word COM object, by default the current session, see
+#'   [getWrd()]. For the replacement form a variable holding it.
+#' @param value a list with any of the elements returned by `wrdPara()`,
+#'   named as the properties of Word's `ParagraphFormat` object, e.g.
+#'   `LeftIndent`, `SpaceBefore`, `SpaceAfter` (in points, see
+#'   [cmToPts()]) or `Alignment`. `Alignment` also accepts `"left"`,
+#'   `"center"` and `"right"`. Elements left out are not changed.
+#'
+#' @return `wrdPara()` returns a list of class `"paragraph"` with the
+#'   current settings.
+#'
+#' @seealso [wrdFont()], [wrdStyle()], [toWrd()] with its `para` argument
+#'
+#' @examples
+#' \dontrun{
+#' wrd <- getWrd()
+#' wrdPara(wrd)$SpaceAfter
+#' wrdPara(wrd) <- list(LeftIndent = cmToPts(1), Alignment = "center")
+#' }
+#'
+#' @export
+wrdPara <- function(wrd = NULL) {
   
-  wrdPar <- wrd[["Selection"]][["ParagraphFormat"]]
+  wrdPar <- .resolveWrd(wrd)[["Selection"]][["ParagraphFormat"]]
   
   currpar <- list(
     LeftIndent               =wrdPar[["LeftIndent"]] ,
@@ -38,6 +62,8 @@ wrdPara <- function(wrd) {
 
 
 
+#' @rdname wrdPara
+#' @export
 `wrdPara<-` <- function(wrd, value){
   
   wrdPar <- wrd[["Selection"]][["ParagraphFormat"]]

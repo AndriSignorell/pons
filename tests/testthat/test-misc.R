@@ -1,6 +1,7 @@
 test_that("cmToPts and ptsToCm are inverse", {
-  expect_equal(cmToPts(1), 28.35)
-  expect_equal(ptsToCm(28.35), 1)
+  expect_equal(cmToPts(2.54), 72)        # one inch
+  expect_equal(cmToPts(1), 28.3464567, tolerance = 1e-8)
+  expect_equal(ptsToCm(72), 2.54)
   expect_equal(ptsToCm(cmToPts(c(0, 2.54, 10))), c(0, 2.54, 10))
 })
 

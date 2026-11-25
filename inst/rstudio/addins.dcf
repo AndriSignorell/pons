@@ -25,14 +25,14 @@ Interactive: false
 Name: To Word (with Bookmark)
 Title: Send Results of Selected Code To Word and Bookmark them
 Description: Send output of the selected object to Word and places a bookmark on the inserted text
-Binding: ToWrdWithBookmark
+Binding: xtoWrdBookmark
 Interactive: false
 
 
 Name: To Word Plot (with Bookmark)
 Title: Send Results of Selected Plot Code To Word and Bookmark it
 Description: Send output of the selected plot building code to Word and places a bookmark on the inserted plot
-Binding: ToWrdPlotWithBookmark
+Binding: xtoWrdPlotBookmark
 Interactive: false
 
 
@@ -46,13 +46,13 @@ Interactive: true
 Name: Bookmark Update
 Title: Update a Bookmark in Word 
 Description: Update a Bookmark in Word with the results of the currently selected code in R
-Binding: UpdateBookmark
+Binding: xupdateBookmark
 Interactive: false
 
 
 Name: Bookmark Recreate Chunk
 Title: Create a Bookmark and execute Code Chunk in Word 
 Description: Create a Bookmark in Word and executes the code based on the currently selected code chunk
-Binding: RecreateBookmarkChunk
+Binding: xrecreateBookmark
 Interactive: false
 

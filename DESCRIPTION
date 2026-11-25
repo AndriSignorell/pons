@@ -1,6 +1,6 @@
 Package: pons
-Title: Interface to Microsoft Office for the 'DescToolsX' Ecosystem
-Version: 0.0.0.933
+Title: Interface to Microsoft Word and Excel
+Version: 0.1.0
 Authors@R: c(
   person(given="Andri", family="Signorell", 
          email = "andri@signorell.net", 
@@ -16,26 +16,26 @@ Description: Connects R to Microsoft Word and Excel on Windows through
     back into a data frame, matrix, list or table, either directly or
     through an interactive dialog, and R objects can be sent the other
     way for inspection in a spreadsheet. The package supplies the Office
-    interface used by the DescToolsX ecosystem.
-Depends: R (>= 4.2.0)
+    interface used by the DescToolsX ecosystem. Requires Windows, a local
+    Microsoft Office installation and the package 'RDCOMClient', which
+    is not on CRAN; see the Additional_repositories field.
+Depends: R (>= 4.6.0)
 License: GPL (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-Imports: RDCOMClient, bedrock, grDevices, pharos, readxl, stats, utils,
-    writexl
-Suggests: testthat (>= 3.1.7), rstudioapi (>= 0.1), manipulate, graphics,
-    lattice, ggplot2, knitr, rmarkdown
-Remotes: AndriSignorell/RDCOMClient@r46-unicode,
-        AndriSignorell/bedrock, AndriSignorell/pharos
+Imports: bedrock, grDevices, pharos, readxl, stats, utils, writexl
+Suggests: RDCOMClient, testthat (>= 3.1.7), rstudioapi (>= 0.1),
+        manipulate, graphics, lattice, ggplot2, knitr, rmarkdown, tcltk
 Config/testthat/edition: 3
 LazyData: true
 Additional_repositories: http://www.omegahat.net/R
+SystemRequirements: Windows, Microsoft Word and/or Excel
 URL: https://andrisignorell.github.io/pons/,
         https://github.com/AndriSignorell/pons/
 BugReports: https://github.com/AndriSignorell/pons/issues
 Config/roxygen2/version: 8.1.1
 NeedsCompilation: no
-Packaged: 2026-10-26 14:32:32 UTC; andri
+Packaged: 2026-11-25 20:50:47 UTC; andri
 Author: Andri Signorell [aut, cre] (ORCID:
     <https://orcid.org/0000-0003-4311-1969>)
 Maintainer: Andri Signorell <andri@signorell.net>

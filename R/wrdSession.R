@@ -89,7 +89,7 @@ setWrd <- function(wrd) {
 #' @export
 getWrd <- function(create = TRUE) {
   
-  .ensure_rdccomclient()
+  .requireCOM()
   
   wrd <- .wrd_env$default
   
@@ -187,11 +187,7 @@ closeWrd <- function(save = FALSE) {
 #' @keywords internal
 .createCOMApp <- function(app, visible = NULL) {
   
-  .ensure_rdccomclient()
-  
-  if (Sys.info()[["sysname"]] != "Windows") {
-    stop("COM is only available on Windows", call. = FALSE)
-  }
+  .requireCOM()
   
   obj <- RDCOMClient::COMCreate(app)
   
@@ -208,11 +204,21 @@ closeWrd <- function(save = FALSE) {
 
 
 
-.ensure_rdccomclient <- function() {
+# Windows and RDCOMClient (in Suggests) are required for every Office call
+#' @keywords internal
+.requireCOM <- function() {
   
-  if (!requireNamespace("RDCOMClient", quietly = TRUE)) {
-    stop("RDCOMClient is required but not installed", call. = FALSE)
-  }
+  if (.Platform$OS.type != "windows")
+    stop("pons needs Windows: the Office interface runs over COM",
+         call. = FALSE)
+  
+  if (!requireNamespace("RDCOMClient", quietly = TRUE))
+    stop("package 'RDCOMClient' is required, install it with\n",
+         "  install.packages(\"RDCOMClient\", ",
+         "repos = \"http://www.omegahat.net/R\")\n",
+         "or, for R >= 4.6, the patched version with\n",
+         "  remotes::install_github(\"AndriSignorell/RDCOMClient@r46-unicode\")",
+         call. = FALSE)
   
   if (!"package:RDCOMClient" %in% search()) {
     attachNamespace("RDCOMClient")

@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">pons</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.914</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,7 @@
 </div>
 <!-- badges: start -->
 
-<p><strong>Title:</strong> Interface to Microsoft Office for the DescToolsX Ecosystem<br><strong>License:</strong> GPL (≥ 2)</p>
+<p><strong>Interface to Microsoft Word and Excel</strong></p>
 <div class="section level2">
 <h2 id="jigsaw-overview">🧩 Overview<a class="anchor" aria-label="anchor" href="#jigsaw-overview"></a>
 </h2>
@@ -81,9 +81,12 @@
 <p><code>RDCOMClient</code> first:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"RDCOMClient"</span>, repos <span class="op">=</span> <span class="st">"http://www.omegahat.net/R"</span><span class="op">)</span></span></code></pre></div>
-<p>Then:</p>
+<p>For R &gt;= 4.6, the patched version may be needed:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"AndriSignorell/pons"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"AndriSignorell/RDCOMClient@r46-unicode"</span><span class="op">)</span></span></code></pre></div>
+<p>Then:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"pons"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="books-core-features">📚 Core Features<a class="anchor" aria-label="anchor" href="#books-core-features"></a>
@@ -93,8 +96,10 @@
 </h3>
 <ul>
 <li>
-<code><a href="reference/newWrd.html">newWrd()</a></code>, <code><a href="reference/getWrd.html">getWrd()</a></code>, <code><a href="reference/setWrd.html">setWrd()</a></code>, <code><a href="reference/closeWrd.html">closeWrd()</a></code>, <code><a href="reference/withWrd.html">withWrd()</a></code>
+<code><a href="reference/newWrd.html">newWrd()</a></code>, <code><a href="reference/getWrd.html">getWrd()</a></code>, <code><a href="reference/setWrd.html">setWrd()</a></code>, <code><a href="reference/closeWrd.html">closeWrd()</a></code>, <code><a href="reference/withWrd.html">withWrd()</a></code>, <code><a href="reference/officeKill.html">wrdKill()</a></code>
 </li>
+<li>
+<code><a href="reference/wrdOpen.html">wrdOpen()</a></code>, <code><a href="reference/wrdOpen.html">wrdSave()</a></code>, <code><a href="reference/wrdOpen.html">wrdSaveAs()</a></code> — open a document, save it, save it under a new name or as PDF</li>
 </ul>
 </div>
 <div class="section level3">
@@ -103,6 +108,10 @@
 <ul>
 <li>
 <code><a href="reference/toWrd.html">toWrd()</a></code> — insert content at the current selection, with methods for character vectors and arbitrary objects, and control over font, paragraph format, style template and bullets</li>
+<li>
+<code><a href="reference/wrdHeading.html">wrdHeading()</a></code>, <code><a href="reference/wrdHeading.html">wrdPageBreak()</a></code> — headings in the built-in heading styles, page and section breaks</li>
+<li>
+<code><a href="reference/wrdFont.html">wrdFont()</a></code>, <code><a href="reference/wrdPara.html">wrdPara()</a></code>, <code><a href="reference/wrdStyle.html">wrdStyle()</a></code> — get or set font, paragraph format and style of the selection</li>
 <li>
 <code>wdConst</code> — the Word enumeration constants, so numeric values need not be looked up</li>
 </ul>
@@ -127,8 +136,10 @@
 </h3>
 <ul>
 <li>
-<code><a href="reference/newXl.html">newXl()</a></code>, <code><a href="reference/getXl.html">getXl()</a></code>, <code><a href="reference/setXl.html">setXl()</a></code>, <code><a href="reference/closeXl.html">closeXl()</a></code>, <code><a href="reference/withXl.html">withXl()</a></code>, <code><a href="reference/xlKill.html">xlKill()</a></code>
+<code><a href="reference/newXl.html">newXl()</a></code>, <code><a href="reference/getXl.html">getXl()</a></code>, <code><a href="reference/setXl.html">setXl()</a></code>, <code><a href="reference/closeXl.html">closeXl()</a></code>, <code><a href="reference/withXl.html">withXl()</a></code>, <code><a href="reference/officeKill.html">xlKill()</a></code>
 </li>
+<li>
+<code><a href="reference/xlOpen.html">xlOpen()</a></code>, <code><a href="reference/xlOpen.html">xlSave()</a></code>, <code><a href="reference/xlOpen.html">xlSaveAs()</a></code> — open a workbook, save it, save it under a new name or as PDF</li>
 </ul>
 </div>
 <div class="section level3">
@@ -144,6 +155,11 @@
 <li>
 <code><a href="reference/xlDataTransferDialog.html">xlDataTransferDialog()</a></code> — the Tcl/Tk front end used by <code><a href="reference/xlImport.html">xlImport()</a></code>
 </li>
+<li>
+<code><a href="reference/xlNamedRanges.html">xlNamedRanges()</a></code> — the named ranges of the workbook, to be read with <code><a href="reference/xlGetRange.html">xlGetRange()</a></code>
+</li>
+<li>
+<code><a href="reference/xlDate.html">xlDateToDate()</a></code>, <code><a href="reference/xlDate.html">xlDateToPOSIXct()</a></code> — convert Excel serial dates, for both the 1900 and the 1904 date system</li>
 </ul>
 </div>
 <div class="section level3">
@@ -155,19 +171,20 @@
 </ul>
 </div>
 <div class="section level3">
-<h3 id="small_blue_diamond-units">🔹 Units<a class="anchor" aria-label="anchor" href="#small_blue_diamond-units"></a>
+<h3 id="small_blue_diamond-utilities">🔹 Utilities<a class="anchor" aria-label="anchor" href="#small_blue_diamond-utilities"></a>
 </h3>
 <ul>
 <li>
-<code><a href="reference/cm_pts_conversion.html">cmToPts()</a></code>, <code><a href="reference/cm_pts_conversion.html">ptsToCm()</a></code>
-</li>
+<code><a href="reference/a1ToR1C1.html">a1ToR1C1()</a></code>, <code><a href="reference/r1C1ToA1.html">r1C1ToA1()</a></code> — convert cell references between A1 and R1C1 notation (also German Z1S1 and French L1C1)</li>
+<li>
+<code><a href="reference/cm_pts_conversion.html">cmToPts()</a></code>, <code><a href="reference/cm_pts_conversion.html">ptsToCm()</a></code> — centimetres and points</li>
 </ul>
 </div>
 </div>
 <div class="section level2">
 <h2 id="test_tube-example">🧪 Example<a class="anchor" aria-label="anchor" href="#test_tube-example"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://andrisignorell.github.io/pons/" class="external-link">pons</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># a new document and some content</span></span>
@@ -232,13 +249,7 @@
 </ul>
 </div>
 
-<div class="dev-status">
-<h2 data-toc-skip>Dev status</h2>
-<ul class="list-unstyled">
-<li><a href="https://CRAN.R-project.org/package=pons" class="external-link"><img src="https://www.r-pkg.org/badges/version/pons" alt="CRAN status"></a></li>
-<li><a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" class="external-link"><img src="https://img.shields.io/badge/License-GPL%20v2-blue.svg" alt="License: GPL v2"></a></li>
-</ul>
-</div>
+
 
   </aside>
 </div>

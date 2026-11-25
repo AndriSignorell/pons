@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pons</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.0.0.914</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,10 +78,33 @@
 
         </dt>
         <dd>Temporarily Use a Word Session</dd>
+
+        <dt>
+
+          <code><a href="officeKill.html">wrdKill()</a></code> <code><a href="officeKill.html">xlKill()</a></code>
+
+        </dt>
+        <dd>Terminate All Word or Excel Processes</dd>
+      </dl></div><div class="section level2">
+      <h2 id="word-documents">Word Documents<a class="anchor" aria-label="anchor" href="#word-documents"></a></h2>
+
+      <div class="section-desc"><p>Opening, saving and exporting documents, so that a report can be opened, refilled and saved by a script.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="wrdOpen.html">wrdOpen()</a></code> <code><a href="wrdOpen.html">wrdSave()</a></code> <code><a href="wrdOpen.html">wrdSaveAs()</a></code>
+
+        </dt>
+        <dd>Open, Save and Save a Word Document Under a New Name</dd>
       </dl></div><div class="section level2">
       <h2 id="writing-to-word">Writing to Word<a class="anchor" aria-label="anchor" href="#writing-to-word"></a></h2>
 
-      <div class="section-desc"><p>Inserting R content into a document and the constants needed to address the Word object model.</p></div>
+      <div class="section-desc"><p>Inserting R content, headings and breaks into a document, and the constants needed to address the Word object model.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -97,10 +120,61 @@
 
         <dt>
 
+          <code><a href="wrdPlot.html">wrdPlot()</a></code>
+
+        </dt>
+        <dd>Plots for Word</dd>
+
+        <dt>
+
+          <code><a href="wrdHeading.html">wrdHeading()</a></code> <code><a href="wrdHeading.html">wrdPageBreak()</a></code>
+
+        </dt>
+        <dd>Insert a Heading or a Page Break into Word</dd>
+
+        <dt>
+
+          <code><a href="wrdSymbolMap.html">wrdSymbolMap()</a></code>
+
+        </dt>
+        <dd>Symbol Replacements for Word Output</dd>
+
+        <dt>
+
           <code><a href="wdConst.html">wdConst</a></code>
 
         </dt>
         <dd>Word Constants for RDCOMClient</dd>
+      </dl></div><div class="section level2">
+      <h2 id="word-formatting">Word Formatting<a class="anchor" aria-label="anchor" href="#word-formatting"></a></h2>
+
+      <div class="section-desc"><p>Reading and setting font, paragraph format and style of the selection.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="wrdFont.html">wrdFont()</a></code> <code><a href="wrdFont.html">`wrdFont&lt;-`()</a></code>
+
+        </dt>
+        <dd>Get or Set the Font in Word</dd>
+
+        <dt>
+
+          <code><a href="wrdPara.html">wrdPara()</a></code> <code><a href="wrdPara.html">`wrdPara&lt;-`()</a></code>
+
+        </dt>
+        <dd>Get or Set the Paragraph Format in Word</dd>
+
+        <dt>
+
+          <code><a href="wrdStyle.html">wrdStyle()</a></code> <code><a href="wrdStyle.html">`wrdStyle&lt;-`()</a></code>
+
+        </dt>
+        <dd>Get or Set the Paragraph Style in Word</dd>
       </dl></div><div class="section level2">
       <h2 id="word-bookmarks">Word Bookmarks<a class="anchor" aria-label="anchor" href="#word-bookmarks"></a></h2>
 
@@ -199,24 +273,33 @@
 
         <dt>
 
-          <code><a href="xxlView.html">xxlView()</a></code>
-
-        </dt>
-        <dd>Run xlView() on selected text.</dd>
-
-        <dt>
-
           <code><a href="withXl.html">withXl()</a></code>
 
         </dt>
         <dd>Temporarily Use an Excel Session</dd>
+      </dl></div><div class="section level2">
+      <h2 id="excel-workbooks">Excel Workbooks<a class="anchor" aria-label="anchor" href="#excel-workbooks"></a></h2>
+
+      <div class="section-desc"><p>Opening, saving and exporting workbooks, and listing their named ranges.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="xlOpen.html">xlOpen()</a></code> <code><a href="xlOpen.html">xlSave()</a></code> <code><a href="xlOpen.html">xlSaveAs()</a></code>
+
+        </dt>
+        <dd>Open, Save and Save an Excel Workbook Under a New Name</dd>
 
         <dt>
 
-          <code><a href="xlKill.html">xlKill()</a></code>
+          <code><a href="xlNamedRanges.html">xlNamedRanges()</a></code>
 
         </dt>
-        <dd>Terminate all Microsoft Excel processes</dd>
+        <dd>List the Named Ranges of an Excel Workbook</dd>
       </dl></div><div class="section level2">
       <h2 id="reading-from-excel">Reading from Excel<a class="anchor" aria-label="anchor" href="#reading-from-excel"></a></h2>
 
@@ -270,17 +353,10 @@
 
         </dt>
         <dd>View Objects in Excel</dd>
-
-        <dt>
-
-          <code><a href="xxlView.html">xxlView()</a></code>
-
-        </dt>
-        <dd>Run xlView() on selected text.</dd>
       </dl></div><div class="section level2">
-      <h2 id="unit-conversion">Unit Conversion<a class="anchor" aria-label="anchor" href="#unit-conversion"></a></h2>
+      <h2 id="conversions">Conversions<a class="anchor" aria-label="anchor" href="#conversions"></a></h2>
 
-      <div class="section-desc"><p>Converting between the length units used by the Office object models.</p></div>
+      <div class="section-desc"><p>Cell references, Excel serial dates and the length units used by the Office object models. None of these needs Office.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -288,6 +364,27 @@
 
 
       <dl><dt>
+
+          <code><a href="a1ToR1C1.html">a1ToR1C1()</a></code>
+
+        </dt>
+        <dd>Convert Excel A1 References to R1C1 Notation</dd>
+
+        <dt>
+
+          <code><a href="r1C1ToA1.html">r1C1ToA1()</a></code>
+
+        </dt>
+        <dd>Convert Excel R1C1 References to A1 Notation</dd>
+
+        <dt>
+
+          <code><a href="xlDate.html">xlDateToDate()</a></code> <code><a href="xlDate.html">xlDateToPOSIXct()</a></code>
+
+        </dt>
+        <dd>Convert Excel Serial Dates</dd>
+
+        <dt>
 
           <code><a href="cm_pts_conversion.html">cmToPts()</a></code> <code><a href="cm_pts_conversion.html">ptsToCm()</a></code>
 

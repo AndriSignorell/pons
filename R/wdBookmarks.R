@@ -1,13 +1,14 @@
 
 
 # ToDo:
-# Make Addin UpdateAllBookmarks() to update all bookmark sections
+# Make Addin xupdateAllBookmarks() to update all bookmark sections
 
 
 
-ToWrdWithBookmark <- function(){
+#' @rdname pons-addins
+#' @export
+xtoWrdBookmark <- function(){
   
-  requireNamespace("pons")
   opt <- options(useFancyQuotes = FALSE); on.exit(options(opt))
   
   sel <- rstudioapi::getActiveDocumentContext()$selection[[1]]$text
@@ -16,15 +17,16 @@ ToWrdWithBookmark <- function(){
     rstudioapi::modifyRange(gettextf("## BookmarkName: %s\n{\n%s}\n", bm, sel))
     
   } else {
-    cat("No selection!\n")
+    message("No selection!")
   }
 }
 
 
 
-ToWrdPlotWithBookmark <- function(){
+#' @rdname pons-addins
+#' @export
+xtoWrdPlotBookmark <- function(){
   
-  requireNamespace("pons")
   opt <- options(useFancyQuotes = FALSE); on.exit(options(opt))
   
   sel <- rstudioapi::getActiveDocumentContext()$selection[[1]]$text
@@ -34,7 +36,7 @@ ToWrdPlotWithBookmark <- function(){
                                      bm, sel))
     
   } else {
-    cat("No selection!\n")
+    message("No selection!")
   }
 }
 
@@ -67,9 +69,10 @@ ToWrdPlotWithBookmark <- function(){
 }
 
 
-UpdateBookmark <- function(){
+#' @rdname pons-addins
+#' @export
+xupdateBookmark <- function(){
   
-  requireNamespace("pons")
   
   sel <- rstudioapi::getActiveDocumentContext()$selection[[1]]$text
   
@@ -87,7 +90,7 @@ UpdateBookmark <- function(){
     )    
     
   } else {
-    cat("No selection!\n")
+    message("No selection!")
   }
   
 }
@@ -118,9 +121,10 @@ UpdateBookmark <- function(){
 
 
 
-RecreateBookmarkChunk <- function(){
+#' @rdname pons-addins
+#' @export
+xrecreateBookmark <- function(){
   
-  requireNamespace("pons")
   opt <- options(useFancyQuotes = FALSE); on.exit(options(opt))
   
   sel <- rstudioapi::getActiveDocumentContext()$selection[[1]]$text
@@ -141,7 +145,7 @@ RecreateBookmarkChunk <- function(){
     .updateBookmark(bm)
     
   } else {
-    cat("No selection!\n")
+    message("No selection!")
   }
   
 }

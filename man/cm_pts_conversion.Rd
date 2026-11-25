@@ -11,28 +11,22 @@ cmToPts(x)
 ptsToCm(x)
 }
 \arguments{
-\item{x}{A numeric vector.}
+\item{x}{a numeric vector.}
 }
 \value{
 A numeric vector of the same length as \code{x}, converted to the
 corresponding unit.
 }
 \description{
-Converts numeric values between centimeters (cm) and typographic points (pt).
-One centimeter corresponds to approximately 28.35 points.
+Converts numeric values between centimeters (cm) and typographic points
+(pt), the unit Word and Excel use for sizes, indents and spacing.
 }
 \details{
-The conversion is based on:
-\deqn{1\ \mathrm{cm} \approx 28.35\ \mathrm{pt}}
-
-These functions are useful in graphical contexts (e.g., when specifying
-dimensions in plotting systems).
+A point is 1/72 inch and an inch 2.54 cm, so
+\deqn{1\ \mathrm{cm} = \frac{72}{2.54}\ \mathrm{pt} \approx 28.3465\ \mathrm{pt}.}
 }
 \examples{
-# Convert centimeters to points
 cmToPts(1)
-
-# Convert points to centimeters
-ptsToCm(28.35)
+ptsToCm(72)     # one inch
 
 }

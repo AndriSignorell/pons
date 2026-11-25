@@ -1,8 +1,11 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>/404.html</loc></url>
+<url><loc>/articles/index.html</loc></url>
+<url><loc>/articles/reporting.html</loc></url>
 <url><loc>/authors.html</loc></url>
 <url><loc>/index.html</loc></url>
 <url><loc>/news/index.html</loc></url>
+<url><loc>/reference/a1ToR1C1.html</loc></url>
 <url><loc>/reference/closeWrd.html</loc></url>
 <url><loc>/reference/closeXl.html</loc></url>
 <url><loc>/reference/cm_pts_conversion.html</loc></url>
@@ -12,6 +15,9 @@
 <url><loc>/reference/index.html</loc></url>
 <url><loc>/reference/newWrd.html</loc></url>
 <url><loc>/reference/newXl.html</loc></url>
+<url><loc>/reference/officeKill.html</loc></url>
+<url><loc>/reference/pons-addins.html</loc></url>
+<url><loc>/reference/r1C1ToA1.html</loc></url>
 <url><loc>/reference/setWrd.html</loc></url>
 <url><loc>/reference/setXl.html</loc></url>
 <url><loc>/reference/toWrd.html</loc></url>
@@ -22,15 +28,23 @@
 <url><loc>/reference/wrdBookmark.html</loc></url>
 <url><loc>/reference/wrdBookmarks.html</loc></url>
 <url><loc>/reference/wrdDeleteBookmark.html</loc></url>
+<url><loc>/reference/wrdFont.html</loc></url>
 <url><loc>/reference/wrdGoto.html</loc></url>
+<url><loc>/reference/wrdHeading.html</loc></url>
+<url><loc>/reference/wrdOpen.html</loc></url>
+<url><loc>/reference/wrdPara.html</loc></url>
+<url><loc>/reference/wrdPlot.html</loc></url>
 <url><loc>/reference/wrdRenameBookmark.html</loc></url>
 <url><loc>/reference/wrdReplaceBookmarkText.html</loc></url>
+<url><loc>/reference/wrdStyle.html</loc></url>
+<url><loc>/reference/wrdSymbolMap.html</loc></url>
 <url><loc>/reference/xlDataTransferDialog.html</loc></url>
+<url><loc>/reference/xlDate.html</loc></url>
 <url><loc>/reference/xlGetRange.html</loc></url>
 <url><loc>/reference/xlImport.html</loc></url>
-<url><loc>/reference/xlKill.html</loc></url>
+<url><loc>/reference/xlNamedRanges.html</loc></url>
+<url><loc>/reference/xlOpen.html</loc></url>
 <url><loc>/reference/xlParseRange.html</loc></url>
 <url><loc>/reference/xlView.html</loc></url>
-<url><loc>/reference/xxlView.html</loc></url>
 </urlset>
 

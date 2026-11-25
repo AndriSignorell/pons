@@ -80,6 +80,8 @@ setXl <- function(xl) {
 #' @export
 getXl <- function(create = TRUE) {
   
+  .requireCOM()
+  
   xl <- .xl_env$default
   
   # existing valid session

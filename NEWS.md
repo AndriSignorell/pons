@@ -1,101 +1,68 @@
-# pons 0.0.0.932
+# pons 0.1.0
 
-## New features
+First release on CRAN.
 
-- Interface between R and Microsoft Word and Excel via the Component
-  Object Model, supplying the Office layer of the DescToolsX package
-  suite. Windows only; requires a local Office installation and
-  `RDCOMClient`.
-- `toWrd()` writes content of the common R classes into a running Word
-  document, with control over font, paragraph format, style template and
-  bullet lists.
-- `toWrd()` methods for `data.frame`, `matrix`, `table`, `TOne` and `TMod`
-  write formatted tables (header rules, decimal-tab alignment, paragraph
-  spacing); `wrdSymbolMap()` replaces `-`, `=>`, `<=` etc. by their
-  typographic characters.
-- `labels` for the `TMod`, `matrix` and `table` methods of `toWrd()`: a
-  named character vector or a function relabels coefficients, statistics
-  or row names.
-- `toWrd(..., bookmark = "name")` encloses the output of any method in a
-  Word bookmark; an existing bookmark is replaced in place, so re-running
-  a script updates the report. `bookmark = TRUE` generates a name. The
-  RStudio addins for text bookmarks use this mechanism.
-- `font = "fix"` writes text in the paragraph style "R Output" (Consolas
-  10 pt, line spacing 1.25, no space before/after, no spell checking),
-  created if the document has no such style, so it can be designed in
-  Word or a template. Name and defaults: `options(pons.fixstyle = )`.
-  Tables use its font. Formerly Courier New 8 pt was set directly.
-- Plots for Word: `toWrd()` inserts captured plotting code (`wrdPlot()`),
-  recorded base graphics (`recordPlot()`), `ggplot` and `trellis` objects
-  as pictures of a given size in cm (png, emf or svg), aligned and
-  bookmarkable (generated names start with `bmp`). The RStudio plot
-  bookmark addins use this instead of the former `ToWrdPlot()`.
-- Bookmark handling makes reports updatable in place: `wrdAddBookmark()`,
-  `wrdBookmark()`, `renameBookmark()`, `wrdDeleteBookmark()`,
-  `bookmarkList()` and `wrdGoto()`. `replaceBookmarkText()` restores the
-  bookmark that Word discards when the underlying text is replaced.
-- `xlGetRange()` and `xlParseRange()` read an Excel selection - including
-  disjoint multi-area selections - into a data frame, matrix, list or
+pons connects R to Microsoft Word and Excel through the Component Object
+Model and supplies the Office layer of the DescToolsX package suite. It
+runs on Windows only and requires a local Office installation and the
+package RDCOMClient (from the Omegahat repository, see DESCRIPTION).
+
+## Word
+
+- `toWrd()` writes the common R classes into a running Word document:
+  text and printed output, data frames, matrices and tables as formatted
+  Word tables (header rules, decimal alignment, `pharos::fm()` number
+  formatting, relabelling via `labels`), and the `TOne` and `TMod` tables
+  of the suite.
+- Plots: captured plotting code (`wrdPlot()`), recorded base graphics,
+  `ggplot` and `trellis` objects are inserted as pictures of a given size
+  in cm (png, emf or svg).
+- `font = "fix"` writes in the paragraph style "R Output", which can be
+  designed in Word or a template (`options(pons.fixstyle = )`).
+- Updatable reports: `toWrd(..., bookmark = )` encloses any output in a
+  Word bookmark and replaces it in place when the script is run again.
+  Bookmarks can be managed with `wrdAddBookmark()`, `wrdBookmark()`,
+  `wrdBookmarks()`, `wrdRenameBookmark()`, `wrdReplaceBookmarkText()`,
+  `wrdDeleteBookmark()` and `wrdGoto()`.
+- `wrdHeading()` writes headings in Word's built-in heading styles,
+  whatever the language of Word; `wrdPageBreak()` inserts page and section
+  breaks.
+- `wrdFont()`, `wrdPara()` and `wrdStyle()` get or set font, paragraph
+  format and style of the selection.
+- `wrdSymbolMap()` replaces `-`, `=>`, `<=` etc. by their typographic
+  characters.
+- Documents: `wrdOpen()`, `wrdSave()` and `wrdSaveAs()` (also to PDF), so
+  a report can be opened, refilled and saved by a script.
+- Session handling with `newWrd()`, `getWrd()`, `setWrd()`, `withWrd()`,
+  `closeWrd()` and `wrdKill()`.
+
+## Excel
+
+- `xlGetRange()` and `xlParseRange()` read an Excel selection, including
+  disjoint multi-area selections, into a data frame, matrix, list or
   table, with header handling and per-column type detection.
-- `xlImport()` wraps the above in a Tcl/Tk dialog and either assigns the
-  result or inserts constructive R code at the editor cursor.
-- `xlView()` opens data frames, matrices, tables, vectors and nested
-  lists in Excel, with methods for `lm` and `glm` that write the
-  coefficient table with optional confidence intervals, ANOVA and fitted
-  values.
+- `xlImport()` wraps this in a Tcl/Tk dialog and either assigns the result
+  or inserts constructive R code at the editor cursor.
+- `xlView()` opens data frames, matrices, tables, vectors and nested lists
+  in Excel; the methods for `lm` and `glm` write the coefficient table with
+  optional confidence intervals, ANOVA and fitted values.
+- `xlNamedRanges()` lists the named ranges of the workbook; their content
+  is read with `xlGetRange()`.
+- `xlDateToDate()` and `xlDateToPOSIXct()` convert Excel serial dates,
+  correcting the 1900 leap year bug and supporting the 1904 date system.
+- `a1ToR1C1()` and `r1C1ToA1()` convert cell references between A1 and
+  R1C1 notation, including the German Z1S1 and French L1C1 variants.
+- Workbooks: `xlOpen()`, `xlSave()` and `xlSaveAs()` (also to PDF).
+- Session handling with `newXl()`, `getXl()`, `setXl()`, `withXl()`,
+  `closeXl()` and `xlKill()`.
 
-## Documentation
+## Utilities
 
-- New vignette "Reporting to Word with pons": a short analysis of the
-  `infert` data reported to Word, demonstrating all `toWrd()` options,
-  plots and updatable bookmarks.
-
-## Bug fixes
-
-- `autofit` of the table methods: `"window"` (default, as before: content,
-  then window width), `"content"` (or `TRUE`, the table only as wide as
-  its content) or `"none"` (or `FALSE`). Formerly `TRUE` also stretched
-  the table to the window width.
-- Default alignment: only columns holding numbers are aligned at the
-  decimal point, text columns left; text in decimal columns had been
-  pushed to the tab stop and wrapped. `decpos = NA` estimates the position
-  like `NULL`.
-
-- Printed output (`toWrd.default()`, e.g. `summary()`) now ends with a
-  paragraph mark; the following output ran on in the same paragraph. Text
-  gets one with `newpara = TRUE`.
-
-- Tables written one after the other were merged by Word into one table
-  (and setting the alignment of its columns then failed with a COM
-  exception). A table is now followed by an empty paragraph
-  (`newpara = TRUE`).
-- Numbers are formatted consistently with `pharos::fm()`: `digits` (number
-  of decimals) and `fmt` (format code such as `"%"`, or a `Style`) for the
-  matrix and table methods and, applied to the numeric columns, for the
-  data.frame method. Formerly `digits` meant significant digits
-  (`format()`).
-
-- `font = "fix"` failed for all table methods; fonts are now resolved
-  centrally and checked before anything is written to Word.
-- `summary()` of a vector (class `summaryDefault`, inheriting from
-  `table`) was written as a table; it is written as printed text again.
-
-- The RStudio addin "To Word" pointed to the non-existent `ToWrd()`; it now
-  calls the new `xtoWrd()`.
-
-- `xlParseRange()` failed on multi-area selections (internal calls used the
-  non-existent argument `as =` instead of `output =`).
-- `wrdSymbolMap()` was broken in non-UTF-8 locales: non-ASCII regex
-  patterns given as argument tags were translated to `<U+2264>` text.
-  The minus rule now also applies after a non-breaking space (`N = -3`).
-- The internal output capture failed on literal constants
-  ("bad argument").
-
-## Internal
-
-- Test suite for all COM-free parts (symbol map, table preparation, the
-  `toWrd()` table methods with a mocked Word layer, `xlParseRange()`, type
-  conversion, deparser, output capture).
+- `cmToPts()` and `ptsToCm()` convert between centimetres and points.
+- RStudio addins for sending objects to Word and Excel and for text and
+  plot bookmarks.
+- Vignette "Reporting to Word with pons": a short analysis of the `infert`
+  data reported to Word, with plots and updatable bookmarks.
 
 ## Acknowledgements
 

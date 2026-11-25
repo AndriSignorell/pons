@@ -1,13 +1,11 @@
 # 📦 pons <img src="man/figures/logo.png" align="right" height="139" alt="pons logo" />
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/pons)](https://CRAN.R-project.org/package=pons)
-[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+[![License: GPL (>= 2)](https://img.shields.io/badge/License-GPL%20(%3E%3D%202)-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
 [![R-CMD-check](https://github.com/AndriSignorell/pons/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/AndriSignorell/pons/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-**Title:** Interface to Microsoft Office for the DescToolsX Ecosystem\
-**License:** GPL (≥ 2)
+**Interface to Microsoft Word and Excel**
 
 ## 🧩 Overview
 
@@ -34,23 +32,36 @@ scratch, and the layout stays where the author put it.
 install.packages("RDCOMClient", repos = "http://www.omegahat.net/R")
 ```
 
+For R >= 4.6, the patched version may be needed:
+
+``` r
+remotes::install_github("AndriSignorell/RDCOMClient@r46-unicode")
+```
+
 Then:
 
 ``` r
-remotes::install_github("AndriSignorell/pons")
+install.packages("pons")
 ```
 
 ## 📚 Core Features
 
 ### 🔹 Word Sessions
 
--   `newWrd()`, `getWrd()`, `setWrd()`, `closeWrd()`, `withWrd()`
+-   `newWrd()`, `getWrd()`, `setWrd()`, `closeWrd()`, `withWrd()`,
+    `wrdKill()`
+-   `wrdOpen()`, `wrdSave()`, `wrdSaveAs()` — open a document, save it,
+    save it under a new name or as PDF
 
 ### 🔹 Writing to Word
 
 -   `toWrd()` — insert content at the current selection, with methods
     for character vectors and arbitrary objects, and control over font,
     paragraph format, style template and bullets
+-   `wrdHeading()`, `wrdPageBreak()` — headings in the built-in heading
+    styles, page and section breaks
+-   `wrdFont()`, `wrdPara()`, `wrdStyle()` — get or set font, paragraph
+    format and style of the selection
 -   `wdConst` — the Word enumeration constants, so numeric values need
     not be looked up
 
@@ -67,6 +78,8 @@ remotes::install_github("AndriSignorell/pons")
 
 -   `newXl()`, `getXl()`, `setXl()`, `closeXl()`, `withXl()`,
     `xlKill()`
+-   `xlOpen()`, `xlSave()`, `xlSaveAs()` — open a workbook, save it, save
+    it under a new name or as PDF
 
 ### 🔹 Reading from Excel
 
@@ -78,6 +91,10 @@ remotes::install_github("AndriSignorell/pons")
     structure, and either assign the object or insert constructive code
     at the editor cursor
 -   `xlDataTransferDialog()` — the Tcl/Tk front end used by `xlImport()`
+-   `xlNamedRanges()` — the named ranges of the workbook, to be read with
+    `xlGetRange()`
+-   `xlDateToDate()`, `xlDateToPOSIXct()` — convert Excel serial dates,
+    for both the 1900 and the 1904 date system
 
 ### 🔹 Writing to Excel
 
@@ -85,9 +102,11 @@ remotes::install_github("AndriSignorell/pons")
     in Excel, with methods for `lm` and `glm` that write the coefficient
     table, optionally with confidence intervals, ANOVA and fitted values
 
-### 🔹 Units
+### 🔹 Utilities
 
--   `cmToPts()`, `ptsToCm()`
+-   `a1ToR1C1()`, `r1C1ToA1()` — convert cell references between A1 and
+    R1C1 notation (also German Z1S1 and French L1C1)
+-   `cmToPts()`, `ptsToCm()` — centimetres and points
 
 ## 🧪 Example
 
