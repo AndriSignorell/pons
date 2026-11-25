@@ -17,7 +17,8 @@
 #'   `"pdf"`, `"rtf"`, `"txt"` or `"odt"`. By default taken from the file
 #'   extension.
 #' @param overwrite logical, whether an existing file may be replaced.
-#'   Defaults to `FALSE`.
+#'   Defaults to `FALSE`. The existing file is kept until the new one has
+#'   been written, and restored if saving fails.
 #' @param wrd a Word COM object, by default the current session, see
 #'   [getWrd()].
 #'
@@ -89,14 +90,13 @@ wrdSaveAs <- function(file, format = NULL, overwrite = FALSE, wrd = NULL) {
   code <- .fileFormatCode(file, format, c(
     docx = 16, docm = 13, doc = 0, pdf = 17, rtf = 6, txt = 2, odt = 23))
   doc  <- .resolveWrd(wrd)[["ActiveDocument"]]
-  path <- .savePath(file, overwrite)   # last: may remove an existing file
 
-  if (code == 17)  # pdf: export, the document stays as it is
-    doc$ExportAsFixedFormat(OutputFileName = path, ExportFormat = 17)
-  else
-    doc$SaveAs2(FileName = path, FileFormat = code)
-
-  invisible(path)
+  .saveFile(file, overwrite, function(path) {
+    if (code == 17)  # pdf: export, the document stays as it is
+      doc$ExportAsFixedFormat(OutputFileName = path, ExportFormat = 17)
+    else
+      doc$SaveAs2(FileName = path, FileFormat = code)
+  })
 }
 
 
@@ -196,9 +196,12 @@ wrdPageBreak <- function(type = c("page", "section"), wrd = NULL) {
 
 
 #' @noRd
-# absolute path; an existing file is an error unless overwrite = TRUE, then
-# it is removed first, so Office does not stop with a confirmation dialog
-.savePath <- function(file, overwrite) {
+# Saves with save(path), path being the absolute path of 'file'. An existing
+# file is an error unless overwrite = TRUE. Office would stop with a
+# confirmation dialog, so the file is moved aside first (same directory,
+# hence a plain rename) and only removed once save() has succeeded. If
+# save() fails, a partly written file is removed and the old one restored.
+.saveFile <- function(file, overwrite, save) {
 
   if (!is.logical(overwrite) || length(overwrite) != 1L || is.na(overwrite))
     stop("'overwrite' must be TRUE or FALSE", call. = FALSE)
@@ -207,12 +210,36 @@ wrdPageBreak <- function(type = c("page", "section"), wrd = NULL) {
   if (!dir.exists(dirname(path)))
     stop("directory not found: ", dirname(path), call. = FALSE)
 
+  if (dir.exists(path))
+    stop("a directory of this name exists: ", path, call. = FALSE)
+
+  backup <- NULL
   if (file.exists(path)) {
     if (!overwrite)
       stop("file exists: ", path, ", use overwrite = TRUE", call. = FALSE)
-    if (!file.remove(path))
+    backup <- tempfile(".pons-backup-", tmpdir = dirname(path))
+    if (!file.rename(path, backup))
       stop("cannot replace ", path, ", is it open?", call. = FALSE)
   }
 
-  path
+  done <- FALSE
+  on.exit({
+    if (done) {
+      if (!is.null(backup)) unlink(backup)
+    } else {
+      # a failed save: remove what it may have left, restore the old file
+      if (file.exists(path)) unlink(path)
+      if (!is.null(backup) && !file.rename(backup, path))
+        warning("could not restore ", path, ", the former file is ",
+                backup, call. = FALSE)
+    }
+  }, add = TRUE)
+
+  save(path)
+  # a normal return is not enough: Office must have written the file
+  if (!file.exists(path) || dir.exists(path))
+    stop("no file was written: ", path, call. = FALSE)
+  done <- TRUE
+
+  invisible(path)
 }

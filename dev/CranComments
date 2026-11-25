@@ -1,0 +1,26 @@
+
+
+## New submission
+
+pons connects R to Microsoft Word and Excel through COM and is part of
+the DescToolsX suite (bedrock and pharos, by the same maintainer, are
+                      on CRAN).
+
+## Notes
+
+* RDCOMClient is in Suggests and not on CRAN; it is available from the
+Omegahat repository given in Additional_repositories. All functions
+that need it check for it with requireNamespace().
+* Examples that drive Word or Excel are wrapped in \dontrun{}: they
+require Windows and a running Microsoft Office instance. Examples of
+the functions that work without Office (a1ToR1C1(), r1C1ToA1(),
+                                        xlDateToDate(), cmToPts(), wdConst) are run.
+* The tests cover the Office-independent parts and use mocked COM
+objects for the rest.
+
+## R CMD check results
+
+0 errors | 0 warnings | 1 note
+
+* New submission; Suggests not in mainstream repositories: RDCOMClient.
+

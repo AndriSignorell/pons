@@ -14,7 +14,8 @@
 #' @param format the file format, one of `"xlsx"`, `"xlsm"`, `"xlsb"`,
 #'   `"xls"`, `"csv"` or `"pdf"`. By default taken from the file extension.
 #' @param overwrite logical, whether an existing file may be replaced.
-#'   Defaults to `FALSE`.
+#'   Defaults to `FALSE`. The existing file is kept until the new one has
+#'   been written, and restored if saving fails.
 #' @param xl an Excel COM object, by default the current session, see
 #'   [getXl()].
 #'
@@ -83,14 +84,13 @@ xlSaveAs <- function(file, format = NULL, overwrite = FALSE, xl = NULL) {
   code <- .fileFormatCode(file, format, c(
     xlsx = 51, xlsm = 52, xlsb = 50, xls = 56, csv = 6, pdf = -1))
   wb   <- .activeWorkbook(xl)
-  path <- .savePath(file, overwrite)   # last: may remove an existing file
 
-  if (code == -1)  # xlTypePDF = 0
-    wb$ExportAsFixedFormat(Type = 0, Filename = path)
-  else
-    wb$SaveAs(Filename = path, FileFormat = code)
-
-  invisible(path)
+  .saveFile(file, overwrite, function(path) {
+    if (code == -1)  # xlTypePDF = 0
+      wb$ExportAsFixedFormat(Type = 0, Filename = path)
+    else
+      wb$SaveAs(Filename = path, FileFormat = code)
+  })
 }
 
 

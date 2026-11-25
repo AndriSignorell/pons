@@ -101,7 +101,7 @@ getWrd <- function(create = TRUE) {
   
   # 2. versuchen, bestehende Word-Instanz zu holen
   wrd <- tryCatch(
-    RDCOMClient::getCOMInstance("Word.Application"),
+    RDCOMClient::getCOMInstance("Word.Application", force = FALSE),
     error = function(e) NULL
   )
   
@@ -189,7 +189,8 @@ closeWrd <- function(save = FALSE) {
   
   .requireCOM()
   
-  obj <- RDCOMClient::COMCreate(app)
+  # existing = FALSE: a new instance, never the user's running one
+  obj <- RDCOMClient::COMCreate(app, existing = FALSE)
   
   if (!inherits(obj, c("COMIDispatch", "COMObject"))) {
     stop(sprintf("Failed to create COM object: %s", app), call. = FALSE)

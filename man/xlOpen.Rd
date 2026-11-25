@@ -25,7 +25,8 @@ is visible. Has no effect if Excel is already running.}
 \code{"xls"}, \code{"csv"} or \code{"pdf"}. By default taken from the file extension.}
 
 \item{overwrite}{logical, whether an existing file may be replaced.
-Defaults to \code{FALSE}.}
+Defaults to \code{FALSE}. The existing file is kept until the new one has
+been written, and restored if saving fails.}
 }
 \value{
 \code{xlOpen()} returns the opened workbook (a COM object) invisibly,

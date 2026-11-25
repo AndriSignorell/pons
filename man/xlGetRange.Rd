@@ -8,7 +8,8 @@ xlGetRange(xl = NULL, range = NULL)
 }
 \arguments{
 \item{xl}{optional Excel application handle. If \code{NULL}, the running
-Excel instance is attached via \code{RDCOMClient::COMCreate(..., existing = TRUE)}.}
+Excel instance is used, see \code{\link{getXl}}; it is an error if
+Excel is not running.}
 
 \item{range}{optional A1-style address (e.g. \code{"A1:C10"} or
 \code{"Sheet1!A1:C10"}). If \code{NULL}, the current selection is used.}
@@ -35,8 +36,8 @@ multiple areas an (unclassed) list of blocks is returned, carrying the
 overall metadata as attributes.
 }
 \note{
-\code{Value2()} returns dates as numeric serial days (base
-1899-12-30), not as text, and yields a column-wise nested list indexed as
+\code{Value2()} returns dates as numeric serial days (convert
+them with \code{\link{xlDateToDate}}), not as text, and yields a column-wise nested list indexed as
 \code{values[[column]][[row]]}.
 }
 \examples{

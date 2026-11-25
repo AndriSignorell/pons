@@ -13,7 +13,7 @@ is kept as-is together with the range geometry and metadata."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">pons</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,7 +60,8 @@ is kept as-is together with the range geometry and metadata.</p>
 
 <dl><dt id="arg-xl">xl<a class="anchor" aria-label="anchor" href="#arg-xl"></a></dt>
 <dd><p>optional Excel application handle. If <code>NULL</code>, the running
-Excel instance is attached via <code>RDCOMClient::COMCreate(..., existing = TRUE)</code>.</p></dd>
+Excel instance is used, see <code><a href="getXl.html">getXl</a></code>; it is an error if
+Excel is not running.</p></dd>
 
 
 <dt id="arg-range">range<a class="anchor" aria-label="anchor" href="#arg-range"></a></dt>
@@ -87,8 +88,8 @@ overall metadata as attributes.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
-    <p><code>Value2()</code> returns dates as numeric serial days (base
-1899-12-30), not as text, and yields a column-wise nested list indexed as
+    <p><code>Value2()</code> returns dates as numeric serial days (convert
+them with <code><a href="xlDate.html">xlDateToDate</a></code>), not as text, and yields a column-wise nested list indexed as
 <code>values[[column]][[row]]</code>.</p>
     </div>
     <div class="section level2">

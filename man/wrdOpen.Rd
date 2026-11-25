@@ -26,7 +26,8 @@ is visible. Has no effect if Word is already running.}
 extension.}
 
 \item{overwrite}{logical, whether an existing file may be replaced.
-Defaults to \code{FALSE}.}
+Defaults to \code{FALSE}. The existing file is kept until the new one has
+been written, and restored if saving fails.}
 }
 \value{
 \code{wrdOpen()} returns the opened document (a COM object) invisibly,

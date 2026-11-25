@@ -1,15 +1,22 @@
 # Word and Excel document functions with fake COM objects (helper-fakecom.R):
 # the tests check the calls that would reach Office.
 
-# a fake document or workbook recording the calls made on it
-fakeDoc <- function(path = "C:\\docs", fullName = "C:\\docs\\a.docx") {
+# a fake document or workbook recording the calls made on it. A save writes
+# "new" to the target file; with fail = TRUE it writes "partial" and then
+# fails, as a COM call breaking off would.
+fakeDoc <- function(path = "C:\\docs", fullName = "C:\\docs\\a.docx",
+                    fail = FALSE) {
   d <- fakeCOM(Path = path, FullName = fullName, calls = list())
   rec <- function(name) function(...) {
     args <- list(...)
-    # a file to be replaced must already be removed when Office saves
     fn <- args$FileName %||% args$Filename %||% args$OutputFileName
-    if (!is.null(fn)) args$existed <- file.exists(fn)
+    if (!is.null(fn)) {
+      # a file to be replaced must be moved aside when Office saves
+      args$existed <- file.exists(fn)
+      writeLines(if (fail) "partial" else "new", fn)
+    }
     d$calls[[length(d$calls) + 1L]] <- c(list(call = name), args)
+    if (fail && !is.null(fn)) stop("COM error")
     invisible()
   }
   d$Save                <- rec("Save")
@@ -70,7 +77,48 @@ test_that("wrdSaveAs: overwrite", {
   expect_true(file.exists(f))
 
   wrdSaveAs(f, overwrite = TRUE, wrd = wrd)
-  expect_false(doc$calls[[1L]]$existed)   # removed before saving
+  expect_false(doc$calls[[1L]]$existed)   # moved aside while saving
+  expect_identical(readLines(f), "new")
+  expect_identical(list.files(td, all.files = TRUE, no.. = TRUE), "a.docx")
+})
+
+test_that("wrdSaveAs: a failed save restores the replaced file (regression)", {
+  td <- tmpDir()
+  f  <- file.path(td, "a.docx")
+  writeLines("old", f)
+  wrd <- fakeCOM(ActiveDocument = fakeDoc(fail = TRUE))
+
+  expect_error(wrdSaveAs(f, overwrite = TRUE, wrd = wrd), "COM error")
+  expect_identical(readLines(f), "old")
+  expect_identical(list.files(td, all.files = TRUE, no.. = TRUE), "a.docx")
+})
+
+test_that(".saveFile: a save that writes nothing keeps the old file", {
+  td <- tmpDir()
+  f  <- file.path(td, "a.docx")
+  writeLines("old", f)
+  expect_error(pons:::.saveFile(f, TRUE, function(path) invisible(NULL)),
+               "no file was written")
+  expect_identical(readLines(f), "old")
+  expect_identical(list.files(td, all.files = TRUE, no.. = TRUE), "a.docx")
+})
+
+test_that(".saveFile: a directory as target is refused, not moved", {
+  td <- tmpDir()
+  d  <- file.path(td, "Bericht.pdf")
+  dir.create(d)
+  called <- FALSE
+  expect_error(pons:::.saveFile(d, TRUE, function(path) called <<- TRUE),
+               "directory")
+  expect_false(called)
+  expect_true(dir.exists(d))
+})
+
+test_that("wrdSaveAs: a failed save of a new file leaves nothing behind", {
+  td  <- tmpDir()
+  wrd <- fakeCOM(ActiveDocument = fakeDoc(fail = TRUE))
+  expect_error(wrdSaveAs(file.path(td, "a.pdf"), wrd = wrd), "COM error")
+  expect_length(list.files(td, all.files = TRUE, no.. = TRUE), 0L)
 })
 
 test_that("wrdSaveAs: invalid arguments", {
@@ -178,6 +226,13 @@ test_that("xlSaveAs: overwrite and invalid format", {
   expect_error(xlSaveAs(f, xl = xl), "overwrite")
   xlSaveAs(f, overwrite = TRUE, xl = xl)
   expect_false(wb$calls[[1L]]$existed)
+  expect_identical(readLines(f), "new")
+
+  writeLines("old", f)
+  xlf <- fakeCOM(ActiveWorkbook = fakeDoc(fail = TRUE))
+  expect_error(xlSaveAs(f, overwrite = TRUE, xl = xlf), "COM error")
+  expect_identical(readLines(f), "old")
+  expect_identical(list.files(td, all.files = TRUE, no.. = TRUE), "a.xlsx")
   expect_error(xlSaveAs(file.path(td, "a.docx"), xl = xl),
                "cannot derive the format")
 })
@@ -210,4 +265,43 @@ test_that("xlNamedRanges: a workbook without names", {
   r <- xlNamedRanges(xl = fakeCOM(ActiveWorkbook = fakeCOM(Names = nms)))
   expect_identical(nrow(r), 0L)
   expect_named(r, c("name", "refersTo", "visible"))
+})
+
+
+# == sessions ===================================================================
+
+test_that("closeXl quits Excel without arguments (regression)", {
+  log <- character(0)
+  xl <- fakeCOM(Name = "Microsoft Excel", DisplayAlerts = TRUE,
+                Quit = function() log <<- c(log, "quit"))
+  env <- get(".xl_env", envir = asNamespace("pons"))
+
+  env$default <- xl
+  closeXl()
+  expect_identical(log, "quit")
+  expect_false(xl$DisplayAlerts)          # discard, don't ask
+  expect_null(env$default)
+
+  # the instance may come with alerts switched off: Excel must still ask
+  xl$DisplayAlerts <- FALSE
+  env$default <- xl
+  closeXl(save = TRUE)
+  expect_identical(log, c("quit", "quit"))
+  expect_true(xl$DisplayAlerts)
+
+  expect_error(closeXl(save = NA), "TRUE or FALSE")
+  expect_error(closeXl(save = c(TRUE, FALSE)), "TRUE or FALSE")
+})
+
+test_that("closeXl: a failing Quit() leaves Excel as it was", {
+  xl <- fakeCOM(Name = "Microsoft Excel", DisplayAlerts = TRUE,
+                Quit = function() stop("Quit failed"))
+  env <- get(".xl_env", envir = asNamespace("pons"))
+  old <- env$default
+  on.exit(env$default <- old, add = TRUE)
+
+  env$default <- xl
+  expect_error(closeXl(), "Quit failed")
+  expect_true(xl$DisplayAlerts)           # restored
+  expect_identical(env$default, xl)       # session kept
 })

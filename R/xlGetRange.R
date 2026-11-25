@@ -79,7 +79,7 @@ xlImport <- function(xl = NULL) {
 
   # Obtain the Excel handle (fall back to the running instance).
   if (is.null(xl))
-    xl <- getXl()
+    xl <- getXl(create = FALSE)
   if (is.null(xl))
     stop("No running Excel instance found.")
 
@@ -183,7 +183,8 @@ xlImport <- function(xl = NULL) {
 #' overall metadata as attributes.
 #'
 #' @param xl optional Excel application handle. If \code{NULL}, the running
-#'   Excel instance is attached via \code{RDCOMClient::COMCreate(..., existing = TRUE)}.
+#'   Excel instance is used, see \code{\link{getXl}}; it is an error if
+#'   Excel is not running.
 #' @param range optional A1-style address (e.g. \code{"A1:C10"} or
 #'   \code{"Sheet1!A1:C10"}). If \code{NULL}, the current selection is used.
 #'
@@ -194,8 +195,8 @@ xlImport <- function(xl = NULL) {
 #'   For multiple areas, a list of such \code{"XLRange"} objects with
 #'   \code{address}, \code{sheet} and \code{file} attributes on the list itself.
 #'
-#' @note \code{Value2()} returns dates as numeric serial days (base
-#'   1899-12-30), not as text, and yields a column-wise nested list indexed as
+#' @note \code{Value2()} returns dates as numeric serial days (convert
+#'   them with \code{\link{xlDateToDate}}), not as text, and yields a column-wise nested list indexed as
 #'   \code{values[[column]][[row]]}.
 #'
 #' @seealso \code{\link{xlParseRange}}, \code{\link{xlImport}}
@@ -213,8 +214,9 @@ xlImport <- function(xl = NULL) {
 xlGetRange <- function(xl = NULL, range = NULL) {
 
   if (is.null(xl)) {
-    .requireCOM()
-    xl <- RDCOMClient::COMCreate("Excel.Application", existing = TRUE)
+    xl <- getXl(create = FALSE)
+    if (is.null(xl))
+      stop("no running Excel instance found", call. = FALSE)
   }
 
   rng <- if (is.null(range)) xl$Selection() else xl$Range(range)
@@ -485,11 +487,15 @@ xlParseRange <- function(x, output = c("data.frame", "matrix", "list", "table"),
   vec <- function(v) paste(deparse(v), collapse = "")
 
   if (is.data.frame(x)) {
-    args <- mapply(function(nm, col) paste0(nm, " = ", vec(col)),
-                   names(x), x, USE.NAMES = FALSE)
-    # stringsAsFactors = FALSE so the round-trip reproduces the same object.
-    return(paste0("data.frame(", paste(args, collapse = ", "),
-                  ", stringsAsFactors = FALSE)"))
+    # The names are always set afterwards: Excel headers need not be
+    # syntactic ("Patient ID", "if", duplicates, empty), and even syntactic
+    # ones can be arguments of data.frame() ("stringsAsFactors",
+    # "row.names"). stringsAsFactors = FALSE so the round-trip reproduces
+    # the same object.
+    args <- vapply(x, vec, "", USE.NAMES = FALSE)
+    return(paste0("setNames(data.frame(",
+                  paste(c(args, "stringsAsFactors = FALSE"), collapse = ", "),
+                  "), ", vec(names(x)), ")"))
   }
 
   if (is.matrix(x)) {
@@ -507,11 +513,20 @@ xlParseRange <- function(x, output = c("data.frame", "matrix", "list", "table"),
     nms <- names(x)
     parts <- vapply(seq_along(x), function(i) {
       el <- .xlDeparse(x[[i]])                        # recurse
-      if (!is.null(nms) && nzchar(nms[i])) paste0(nms[i], " = ", el) else el
+      if (!is.null(nms) && nzchar(nms[i])) paste0(.bq(nms[i]), " = ", el)
+      else el
     }, character(1))
     return(paste0("list(", paste(parts, collapse = ", "), ")"))
   }
 
   # Fallback: atomic vector and everything else (incl. Date -> see Limitations).
   vec(x)
+}
+
+
+#' @noRd
+# a name usable as argument name: as it is if syntactic, else in backticks
+.bq <- function(nm) {
+  if (make.names(nm) == nm) nm
+  else paste0("`", gsub("([`\\\\])", "\\\\\\1", nm), "`")
 }

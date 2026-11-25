@@ -108,7 +108,7 @@ test_that(".xlDeparse produces code that rebuilds the object", {
 
   df <- data.frame(a = c(1, NA), b = c("u", "v"), stringsAsFactors = FALSE)
   expect_identical(rt(df), df)
-  expect_match(pons:::.xlDeparse(df), "^data\\.frame\\(a = ")
+  expect_match(pons:::.xlDeparse(df), "^setNames\\(data\\.frame\\(")
 
   m <- matrix(1:4, 2, dimnames = list(NULL, c("x", "y")))
   expect_identical(rt(m), m)
@@ -122,4 +122,26 @@ test_that(".xlDeparse produces code that rebuilds the object", {
   expect_identical(rt(c(a = 1, b = 2)), c(a = 1, b = 2))
   d <- as.Date("2024-01-31")
   expect_identical(rt(d), d)
+})
+
+test_that(".xlDeparse keeps non-syntactic Excel headers (regression)", {
+  rt <- function(x) eval(parse(text = pons:::.xlDeparse(x)))
+
+  # spaces, reserved word, duplicates, empty, backtick
+  df <- data.frame(1:2, c("u", "v"), c(TRUE, NA), 3:4, 5:6,
+                   stringsAsFactors = FALSE)
+  names(df) <- c("Patient ID", "if", "x", "x", "")
+  expect_identical(rt(df), df)
+
+  df1 <- data.frame(a = 1)
+  names(df1) <- "a`b"
+  expect_identical(rt(df1), df1)
+
+  l <- list(`Patient ID` = 1, `if` = "a", 2, `a\`b` = TRUE)
+  expect_identical(rt(l), l)
+
+  # syntactic, but arguments of data.frame()
+  df2 <- data.frame(1:2, 3:4, 5:6, 7:8)
+  names(df2) <- c("stringsAsFactors", "row.names", "check.names", "x")
+  expect_identical(rt(df2), df2)
 })

@@ -7,7 +7,9 @@
 closeXl(save = FALSE)
 }
 \arguments{
-\item{save}{logical should the save dialog be displayed?}
+\item{save}{logical. With \code{FALSE} (default) Excel quits without saving
+and without asking; changes in unsaved workbooks are lost. With \code{TRUE}
+Excel asks whether to save each workbook with unsaved changes.}
 }
 \value{
 Invisibly returns \code{NULL}.

@@ -91,7 +91,7 @@ getXl <- function(create = TRUE) {
   
   # try existing Excel instance
   xl <- tryCatch(
-    RDCOMClient::getCOMInstance("Excel.Application"),
+    RDCOMClient::getCOMInstance("Excel.Application", force = FALSE),
     error = function(e) NULL
   )
   
@@ -142,16 +142,30 @@ withXl <- function(xl, expr) {
 #'
 #' Closes the current Excel session.
 #'
-#' @param save logical should the save dialog be displayed?
+#' @param save logical. With `FALSE` (default) Excel quits without saving
+#'   and without asking; changes in unsaved workbooks are lost. With `TRUE`
+#'   Excel asks whether to save each workbook with unsaved changes.
 #' @return Invisibly returns \code{NULL}.
 #'
 #' @export
 closeXl <- function(save = FALSE) {
   
+  if (!is.logical(save) || length(save) != 1L || is.na(save))
+    stop("'save' must be TRUE or FALSE", call. = FALSE)
+  
   xl <- .xl_env$default
   
   if (.isValidXl(xl)) {
-    xl$Quit(save)
+    # Application.Quit() takes no argument. DisplayAlerts decides whether
+    # Excel asks about unsaved changes or discards them; set it in both
+    # cases, the instance may come with either value
+    old <- xl[["DisplayAlerts"]]
+    xl[["DisplayAlerts"]] <- save
+    tryCatch(xl$Quit(), error = function(e) {
+      # Excel is still open: leave it as it was
+      try(xl[["DisplayAlerts"]] <- old, silent = TRUE)
+      stop(e)
+    })
   }
   
   .xl_env$default <- NULL
