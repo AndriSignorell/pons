@@ -1,6 +1,6 @@
 Package: pons
 Title: Interface to Microsoft Word and Excel
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: c(
   person(given="Andri", family="Signorell", 
          email = "andri@signorell.net", 
@@ -16,7 +16,7 @@ Description: Connects R to Microsoft Word and Excel on Windows through
     back into a data frame, matrix, list or table, either directly or
     through an interactive dialog, and R objects can be sent the other
     way for inspection in a spreadsheet. The package supplies the Office
-    interface used by the DescToolsX ecosystem. Requires Windows, a local
+    interface used by the 'DescToolsX' ecosystem. Requires Windows, a local
     Microsoft Office installation and the package 'RDCOMClient', which
     is not on CRAN; see the Additional_repositories field.
 Depends: R (>= 4.6.0)

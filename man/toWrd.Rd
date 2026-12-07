@@ -39,7 +39,7 @@ toWrd(x, font = NULL, ..., wrd = NULL)
   font = list(name = "Arial Narrow", size = 10),
   digits = 3,
   naForm = "-",
-  verbose = NULL,
+  output = NULL,
   rowtitle = "",
   labels = NULL,
   ...,
@@ -184,8 +184,11 @@ for matrices and tables to all cells. \code{digits} is the number of
 decimals (default: as many as the data need), \code{fmt} a format code
 such as \code{"\%"} or a \code{Style}.}
 
-\item{naForm, verbose}{for \code{TMod} tables (\code{alloy::tMod()}):
-passed to its \code{format()} method, as is \code{digits}.}
+\item{naForm, output}{for \code{TMod} tables (\code{alloy::tMod()}):
+passed to its \code{format()} method, as is \code{digits}.
+\code{output} is \code{"default"} for the main model statistics or
+\code{"extended"} for all of them; \code{NULL} (default) uses the value
+given to \code{tMod()}.}
 
 \item{rowtitle}{header of the row name column. Default: the name of the
 row dimension (\code{names(dimnames(x))[1]}), else empty.}

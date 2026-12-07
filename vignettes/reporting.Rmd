@@ -134,7 +134,7 @@ toWrd(cm, rownames = FALSE, align = "r")
 
 Two logistic regression models, compared with `tMod()`: the coefficients
 and, below a rule, the model statistics. `labels` applies to both,
-`verbose = TRUE` adds all statistics.
+`output = "extended"` adds all statistics.
 
 ```{r models}
 fit1 <- glm(case ~ age + parity + induced + spontaneous,
@@ -153,8 +153,8 @@ toWrd(tMod(full = fit1, reduced = fit2), labels = lbl,
       rowtitle = "Coefficients", bookmark = "bmtModels")
 
 # more statistics, other formats
-toWrd(tMod(full = fit1, reduced = fit2), labels = lbl, verbose = TRUE,
-      digits = 2, naForm = "")
+toWrd(tMod(full = fit1, reduced = fit2), labels = lbl,
+      output = "extended", digits = 2, naForm = "")
 ```
 
 

@@ -227,10 +227,10 @@ test_that("TMod: coefficients and statistics in one table, rule between", {
 
 test_that("TMod: format arguments and rowtitle are passed on", {
   rec <- capture_df()
-  toWrd(tmod(rec), digits = 2, naForm = "", verbose = TRUE,
+  toWrd(tmod(rec), digits = 2, naForm = "", output = "extended",
         rowtitle = "Coefficients")
   expect_identical(rec$fmtArgs,
-                   list(digits = 2, naForm = "", verbose = TRUE))
+                   list(digits = 2, naForm = "", output = "extended"))
   expect_identical(names(rec$x)[1], "Coefficients")
 })
 
