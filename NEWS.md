@@ -1,4 +1,4 @@
-# pons 0.1.2
+# pons (development version)
 
 ## Bug fixes
 
@@ -13,7 +13,9 @@
   rendered first, all other output runs through the method up to its first
   Word access before the bookmark is touched. Clearing and writing form
   one undo step in Word 2010 and later, which is undone if writing fails -
-  only once the document has actually been changed. A generated name (`bookmark = TRUE`) that is already in
+  only once the document has demonstrably been changed (a deletion that
+  succeeded, or a changed document length); in doubt there is no undo, so
+  that the user's last action is never taken back. A generated name (`bookmark = TRUE`) that is already in
   the document is drawn anew instead of replacing that bookmark.
 - `wrdRenameBookmark()` deleted the old bookmark before adding the new
   one and lost it if that failed; the new name is checked first.

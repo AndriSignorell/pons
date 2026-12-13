@@ -222,3 +222,90 @@ test_that("an invalid table argument fails before the bookmark is cleared", {
                            bookmark = "abc", wrd = w))
   expect_false(rec$lost)
 })
+
+# == third review round ======================================================
+
+test_that("no undo when clearing fails before its first deletion", {
+  rec <- new.env()
+  rec$undone <- FALSE
+  rng <- list(Start = 1L, End = 5L, Select = function() NULL)
+  rng <- structure(rng, class = "fakeRange")
+  b <- list(Exists = function(...) TRUE, Item = function(...) list(Range = rng))
+  doc <- list(Bookmarks = b, Undo = function(...) rec$undone <- TRUE)
+  w <- list(ActiveDocument = doc,
+            Selection = list(Start = 1L, Collapse = function(...) NULL))
+  f <- .pcopy(".toWrdBookmark", toWrd = function(...) NULL,
+              .wrdUndoStart = function(...) list(EndCustomRecord = function() NULL),
+              .wrdClearRange = function(rng, onChange) stop("Tables not readable"))
+  expect_error(f(list("x"), "abc", wrd = w), "Tables not readable")
+  expect_false(rec$undone)
+})
+
+test_that("undo after a deletion that succeeded", {
+  rec <- new.env()
+  rec$undone <- FALSE
+  b <- list(Exists = function(...) TRUE,
+            Item = function(...) list(Range = list(Select = function() NULL)))
+  doc <- list(Bookmarks = b, Undo = function(...) rec$undone <- TRUE)
+  w <- list(ActiveDocument = doc,
+            Selection = list(Start = 1L, Collapse = function(...) NULL))
+  f <- .pcopy(".toWrdBookmark", toWrd = function(...) NULL,
+              .wrdUndoStart = function(...) list(EndCustomRecord = function() NULL),
+              .wrdClearRange = function(rng, onChange) {
+                onChange(); stop("second table failed") })
+  expect_error(f(list("x"), "abc", wrd = w), "second table failed")
+  expect_true(rec$undone)
+})
+
+test_that("newpara and bullet are checked before the bookmark is cleared", {
+  rec <- new.env()
+  rec$lost <- FALSE
+  rng <- list(Tables = list(Count = 0L), Start = 1L, End = 5L,
+              Delete = function() rec$lost <- TRUE, Select = function() NULL)
+  b <- list(Exists = function(...) TRUE, Item = function(...) list(Range = rng))
+  w <- list(ActiveDocument = list(Bookmarks = b),
+            Selection = list(Collapse = function(...) NULL, Start = 1L))
+  expect_error(pons::toWrd("new", newpara = NA, bookmark = "abc", wrd = w),
+               "newpara")
+  expect_error(pons::toWrd("new", bullet = "yes", bookmark = "abc", wrd = w),
+               "bullet")
+  expect_false(rec$lost)
+})
+
+test_that("no undo when the document length cannot be read", {
+  rec <- new.env()
+  rec$undone <- FALSE
+  b <- list(Exists = function(...) FALSE)
+  doc <- list(Bookmarks = b, Range = function(...) NULL,
+              Undo = function(...) rec$undone <- TRUE)
+  w <- list(ActiveDocument = doc,
+            Selection = list(Start = 1L, Collapse = function(...) NULL))
+  # the stub passes the dry run and fails only when really writing
+  f <- .pcopy(".toWrdBookmark", toWrd = function(..., wrd) {
+                if (inherits(wrd, "ponsDryRun")) return(NULL)
+                stop("write failed") },
+              .wrdUndoStart = function(...) list(EndCustomRecord = function() NULL))
+  # the double has no Content: the document length is unreadable
+  expect_error(f(list("x"), "abc", wrd = w), "write failed")
+  expect_false(rec$undone)
+})
+
+test_that("undo when writing changed the document length", {
+  rec <- new.env()
+  rec$undone <- FALSE
+  # an environment as document, so that writing can change its length
+  doc <- new.env()
+  doc$Bookmarks <- list(Exists = function(...) FALSE)
+  doc$Range     <- function(...) NULL
+  doc$Undo      <- function(...) rec$undone <- TRUE
+  doc$Content   <- list(End = 10L)
+  w <- list(ActiveDocument = doc,
+            Selection = list(Start = 1L, Collapse = function(...) NULL))
+  f <- .pcopy(".toWrdBookmark",
+              toWrd = function(..., wrd) {
+                if (inherits(wrd, "ponsDryRun")) return(NULL)
+                doc$Content <- list(End = 20L); stop("write failed") },
+              .wrdUndoStart = function(...) list(EndCustomRecord = function() NULL))
+  expect_error(f(list("x"), "abc", wrd = w), "write failed")
+  expect_true(rec$undone)
+})

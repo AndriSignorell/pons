@@ -33,6 +33,7 @@ toWrd.data.frame <- function(x, font = list(name = "Arial Narrow", size = 10),
                              ..., wrd = NULL) {
   
   font <- .wrdFontSpec(font, default = list(name = "Arial Narrow", size = 10))
+  .checkFlag(newpara, "newpara")
   
   nc <- ncol(x)
   autofit <- .wrdAutofit(autofit)

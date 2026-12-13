@@ -136,6 +136,7 @@ toWrd.trellis <- toWrd.WrdPlot
   # needs; no Word involved, so that a failing plot touches no document
   type <- match.arg(type)
   stopifnot(is.numeric(width), width > 0, align %in% names(.wrdPicAlign))
+  .checkFlag(newpara, "newpara")
   if (is.null(height)) height <- width * asp
 
   file <- tempfile(fileext = paste0(".", type))

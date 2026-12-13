@@ -114,6 +114,11 @@ toWrd.character <- function(x, font = NULL, para = NULL,
                             style = NULL, bullet = FALSE, newpara = FALSE,
                             ..., wrd = NULL) {
   
+  # checked before Word is resolved, i.e. within the dry run of
+  # toWrd(bookmark = )
+  .checkFlag(newpara, "newpara")
+  .checkFlag(bullet, "bullet")
+
   # "fix" is the paragraph style "R Output" (see options(pons.fixstyle))
   fix  <- identical(font, "fix")
   font <- if (fix) NULL else .wrdFontSpec(font)
@@ -225,18 +230,24 @@ toWrd.character <- function(x, font = NULL, para = NULL,
 
   # Clearing and writing form one undo step in Word (2010 and later): if
   # writing fails, the step is undone and the old content is back. Undo
-  # only once the document has been changed - else it would take back the
-  # user's last action.
-  undo    <- .wrdUndoStart(wrd, "pons: toWrd")
-  changed <- FALSE
-  ok      <- FALSE
-  on.exit(.wrdUndoEnd(undo, doc, rollback = changed && !ok), add = TRUE)
+  # only once the document has been changed - an empty undo step would
+  # take back the user's last action instead. Clearing reports each
+  # deletion that succeeded; for the writing, which runs in the methods,
+  # the length of the document tells. If it cannot be read, no change is
+  # assumed: an unjustified undo would take back the user's last action.
+  undo     <- .wrdUndoStart(wrd, "pons: toWrd")
+  changed  <- FALSE
+  writing  <- FALSE
+  ok       <- FALSE
+  docEnd   <- .wrdDocEnd(doc)
+  on.exit(.wrdUndoEnd(undo, doc, rollback = !ok &&
+                        (changed || (writing && .wrdDocChanged(doc, docEnd)))),
+          add = TRUE)
 
   # existing bookmark: clear its content, write at its position
   if (replace) {
     rng <- bms$Item(name)[["Range"]]
-    changed <- TRUE
-    .wrdClearRange(rng)
+    .wrdClearRange(rng, onChange = function() changed <<- TRUE)
     rng$Select()
   }
 
@@ -244,7 +255,7 @@ toWrd.character <- function(x, font = NULL, para = NULL,
   sel$Collapse(Direction = pons::wdConst$wdCollapseEnd)
   start <- sel[["Start"]]
 
-  changed <- TRUE
+  writing <- TRUE
   res <- out$insert(wrd)
 
   # the methods leave the cursor collapsed behind their output
@@ -337,15 +348,42 @@ toWrd.character <- function(x, font = NULL, para = NULL,
 
 
 #' @noRd
-.wrdClearRange <- function(rng) {
+.wrdClearRange <- function(rng, onChange = function() NULL) {
   # Range$Delete() empties table cells but leaves the table, so delete the
-  # tables first (from the last), then the remaining text
+  # tables first (from the last), then the remaining text. onChange() is
+  # called after each deletion that succeeded.
   tabs <- rng[["Tables"]]
-  for (i in rev(seq_len(tabs[["Count"]])))
+  for (i in rev(seq_len(tabs[["Count"]]))) {
     tabs$Item(i)$Delete()
+    onChange()
+  }
   # a collapsed range would delete the following character
-  if (rng[["End"]] > rng[["Start"]]) rng$Delete()
+  if (rng[["End"]] > rng[["Start"]]) {
+    rng$Delete()
+    onChange()
+  }
   invisible()
+}
+
+
+#' @noRd
+.wrdDocEnd <- function(doc) {
+  tryCatch(doc[["Content"]][["End"]], error = function(e) NULL)
+}
+
+
+#' @noRd
+.wrdDocChanged <- function(doc, before) {
+  after <- .wrdDocEnd(doc)
+  !is.null(before) && !is.null(after) && !identical(after, before)
+}
+
+
+#' @noRd
+.checkFlag <- function(x, name) {
+  if (!is.logical(x) || length(x) != 1L || is.na(x))
+    stop(gettextf("'%s' must be TRUE or FALSE", name), call. = FALSE)
+  invisible(x)
 }
 
 
