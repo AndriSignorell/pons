@@ -23,11 +23,11 @@ S3method(xlView,table)
 export("wrdFont<-")
 export("wrdPara<-")
 export("wrdStyle<-")
+export(.dlgBookmarkList)
 export(a1ToR1C1)
 export(closeWrd)
 export(closeXl)
 export(cmToPts)
-export(dlgBookmark)
 export(getWrd)
 export(getXl)
 export(newWrd)
@@ -78,8 +78,5 @@ export(xxlView)
 importFrom(bedrock,setNamesX)
 importFrom(pharos,
   fm,
-  strLeft,
   strTrim
 )
-importFrom(readxl,read_xlsx)
-importFrom(writexl,write_xlsx)

@@ -7,11 +7,18 @@
 closeWrd(save = FALSE)
 }
 \arguments{
-\item{save}{Logical; whether to save documents before closing.}
+\item{save}{logical. With \code{FALSE} (default) Word quits without saving
+and without asking; changes in unsaved documents are lost. With \code{TRUE}
+all documents with changes are saved without asking.}
 }
 \value{
 Invisibly returns \code{NULL}.
 }
 \description{
 Closes the current Word session and optionally saves open documents.
+}
+\details{
+\code{closeWrd()} quits the whole Word application of the session -
+also an instance the user had started and that \code{getWrd()} took over -
+with all its open documents, not only those written from R.
 }

@@ -3,6 +3,17 @@
 
 #' @rdname pons-addins
 #' @export
+# The bookmarks of the document for the dialog, a placeholder row if there
+# are none (wrdBookmarks() returns an empty data frame, never NA)
+.dlgBookmarkList <- function(wrd) {
+  d.bm <- wrdBookmarks(wrd)
+  if (!nrow(d.bm))
+    d.bm <- data.frame(id = NA, name = "[...no bookmarks found!]",
+                       pagenr = "", type = "")
+  d.bm
+}
+
+
 dlgBookmark <- function(){
   
   if (!requireNamespace("tcltk", quietly = TRUE))
@@ -20,21 +31,20 @@ dlgBookmark <- function(){
     if (length(var.name) > 0) {
       vn <- pharos::strTrim(lst[var.name + 1])
       if(action=="select"){
-        pons::wrdGoto(vn)  
+        pons::wrdGoto(vn, wrd = wrd)
       }
       else if(action=="delete"){
-        res <- pons::wrdDeleteBookmark(vn)  
+        res <- pons::wrdDeleteBookmark(vn, wrd = wrd)  
         if(res){
           
-          # remove listentry
-          # tcltk::tkdelete(tlist.var, var.name)
-          
-          d.bm <- d.bm[d.bm$name != vn, ]
+          # the shared list is read anew from Word: a local copy (d.bm <-)
+          # let an entry deleted before come back after the next deletion
+          d.bm <<- .dlgBookmarkList(wrd)
           
           tcltk::tclvalue(tbm_name) <- d.bm$name
           tcltk::tclvalue(tbm_type) <- d.bm$type
           
-          .PopulateListBox(d.bm$name)
+          .PopulateListBox(.VarNames())
           
           return(list(id=var.name, name=vn))
           
@@ -193,10 +203,7 @@ dlgBookmark <- function(){
     stop("no running instance of word found")
   
   # get the bookmarks of current wrd
-  d.bm <- wrdBookmarks()
-  
-  if(identical(d.bm, NA))
-    d.bm <- data.frame(id=NA, name="[...no bookmarks found!]", pagenr="", type="" )
+  d.bm <- .dlgBookmarkList(wrd)
   
   
   fam <- "comic"

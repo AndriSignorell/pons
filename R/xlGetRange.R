@@ -136,8 +136,9 @@ xlImport <- function(xl = NULL) {
     # insert = TRUE: build readable constructive code and drop it at the
     # editor cursor (prefixed with "<varname> <- " if a name was given).
     code <- .xlDeparse(out)
+    # a name such as "Patient ID" or "if" needs backticks to be valid code
     if (hasvar)
-      code <- paste0(varname, " <- ", code)
+      code <- paste0(.bq(varname), " <- ", code)
     .xlInsertAtCursor(code)
     return(invisible(out))
   }
@@ -350,9 +351,12 @@ xlParseRange <- function(x, output = c("data.frame", "matrix", "list", "table"),
       cols  <- unlist(lapply(dfs, as.list), recursive = FALSE)
       nmax  <- max(vapply(cols, length, integer(1)))
       cols  <- lapply(cols, function(cc) `length<-`(cc, nmax))
-      out   <- as.data.frame(cols, stringsAsFactors = stringsAsFactors)
-      # Disambiguate clashing names (e.g. several "V1" from "no colnames").
-      names(out) <- make.unique(names(out))
+      out   <- as.data.frame(cols, stringsAsFactors = stringsAsFactors,
+                             optional = TRUE)
+      # The literal headers ("Patient ID"), only clashing names made unique
+      # (e.g. several "V1" from "no colnames"), as documented; as.data.frame()
+      # turned them into syntactic names first.
+      names(out) <- make.unique(names(cols))
       return(out)
     }
 
@@ -363,20 +367,23 @@ xlParseRange <- function(x, output = c("data.frame", "matrix", "list", "table"),
   nr <- x$nrow; nc <- x$ncol
   vals <- x$values
 
-  # Value2() nests column-wise: vals[[col]][[row]]. Build one R vector per
-  # column; NULL cells (empty) become NA.
+  # Value2() nests column-wise: vals[[col]][[row]]. The cells stay a list
+  # per column until header row or column are split off: simplified
+  # together, a text header turned TRUE/FALSE into strings and pi into
+  # "3.14159265358979". NULL cells (empty) become NA.
   cellval <- function(v) if (is.null(v)) NA else v
-  cols <- lapply(seq_len(nc), function(j)
-    unlist(lapply(seq_len(nr), function(i) cellval(vals[[j]][[i]])),
-           use.names = FALSE))
+  cells <- lapply(seq_len(nc), function(j)
+    lapply(seq_len(nr), function(i) cellval(vals[[j]][[i]])))
+  simplify <- function(cc) unlist(cc, use.names = FALSE)
+  first    <- function(cc) as.character(cc[[1L]])
 
   # table: first row -> colnames, first column -> rownames, corner A1 dropped.
   if (output == "table") {
     if (nr < 2 || nc < 2)
       stop("A table needs at least 2 rows and 2 columns.")
-    rn   <- as.character(cols[[1]][-1])                  # left column, no corner
-    cn   <- vapply(cols[-1], function(cc) as.character(cc[1]), character(1))
-    body <- lapply(cols[-1], function(cc) cc[-1])        # drop header row
+    rn   <- vapply(cells[[1]][-1], as.character, character(1))  # no corner
+    cn   <- vapply(cells[-1], first, character(1))
+    body <- lapply(cells[-1], function(cc) simplify(cc[-1]))   # no header
     if (convert)
       body <- lapply(body, .xlConvert)
     out <- if (all(vapply(body, is.numeric, logical(1))))
@@ -390,10 +397,11 @@ xlParseRange <- function(x, output = c("data.frame", "matrix", "list", "table"),
   # Split off the header row (column names) if requested.
   hdr <- NULL
   if (isTRUE(header)) {
-    hdr  <- vapply(cols, function(cc) as.character(cc[1]), character(1))
-    cols <- lapply(cols, function(cc) cc[-1])
-    nr   <- nr - 1
+    hdr   <- vapply(cells, first, character(1))
+    cells <- lapply(cells, function(cc) cc[-1])
+    nr    <- nr - 1
   }
+  cols <- lapply(cells, simplify)
 
   # Automatic per-column type conversion.
   if (convert)
@@ -451,13 +459,19 @@ xlParseRange <- function(x, output = c("data.frame", "matrix", "list", "table"),
   num <- suppressWarnings(as.numeric(zc))
   if (!any(is.na(num) & !is.na(zc) & zc != "")) return(num)
 
-  # Textual date? tryCatch guards against as.Date() erroring on non-dates
-  # (it throws for some inputs instead of returning NA).
-  d <- tryCatch(
-    suppressWarnings(as.Date(zc, tryFormats = c("%Y-%m-%d", "%d.%m.%Y"))),
-    error = function(e) rep(NA, length(zc))
-  )
-  if (!any(is.na(d) & !is.na(zc) & zc != "")) return(d)
+  # Textual date? The whole entry must be a date in one of the two formats:
+  # as.Date() accepts a prefix and turned "2024-01-01 12:30" and
+  # "2024-01-02abc" into bare dates.
+  filled <- !is.na(zc) & zc != ""
+  iso    <- grepl("^[0-9]{4}-[0-9]{1,2}-[0-9]{1,2}$", zc)
+  dotted <- grepl("^[0-9]{1,2}\\.[0-9]{1,2}\\.[0-9]{4}$", zc)
+  if (all(iso | dotted | !filled)) {
+    d <- rep(as.Date(NA), length(zc))
+    d[iso]    <- as.Date(zc[iso], format = "%Y-%m-%d")
+    d[dotted] <- as.Date(zc[dotted], format = "%d.%m.%Y")
+    # impossible dates (2024-02-30) keep the column as text
+    if (!any(is.na(d) & filled)) return(d)
+  }
 
   zc
 }
@@ -484,7 +498,11 @@ xlParseRange <- function(x, output = c("data.frame", "matrix", "list", "table"),
 .xlDeparse <- function(x) {
 
   # Deparse a single atomic vector to a one-line "c(...)" (or scalar).
-  vec <- function(v) paste(deparse(v), collapse = "")
+  # digits17: the default 15 digits rounded pi to 3.14159265358979
+  vec <- function(v) paste(deparse(v, control = c("keepNA", "keepInteger",
+                                                  "niceNames", "showAttributes",
+                                                  "digits17")),
+                           collapse = "")
 
   if (is.data.frame(x)) {
     # The names are always set afterwards: Excel headers need not be
@@ -516,7 +534,13 @@ xlParseRange <- function(x, output = c("data.frame", "matrix", "list", "table"),
       if (!is.null(nms) && nzchar(nms[i])) paste0(.bq(nms[i]), " = ", el)
       else el
     }, character(1))
-    return(paste0("list(", paste(parts, collapse = ", "), ")"))
+    out <- paste0("list(", paste(parts, collapse = ", "), ")")
+    # the areas of a multi-range selection keep their origin, so that the
+    # inserted code gives the same object as the direct import
+    if (!is.null(attr(x, "address")))
+      out <- paste0("structure(", out, ", address = ",
+                    vec(attr(x, "address")), ")")
+    return(out)
   }
 
   # Fallback: atomic vector and everything else (incl. Date -> see Limitations).

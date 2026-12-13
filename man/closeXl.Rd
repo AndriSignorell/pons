@@ -17,3 +17,8 @@ Invisibly returns \code{NULL}.
 \description{
 Closes the current Excel session.
 }
+\details{
+\code{closeXl()} quits the whole Excel application of the session -
+also an instance the user had started and that \code{getXl()} took over -
+with all its open workbooks, not only those written from R.
+}

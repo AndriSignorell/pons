@@ -79,9 +79,9 @@ wrdPara <- function(wrd = NULL) {
   if(!is.null(value$Alignment)) {
     if(is.character(value$Alignment))
       switch(match.arg(value$Alignment, choices = c("left","center","right"))
-             , left=value$Alignment <- wdConst$wdAlignParagraphLeft
-             , center=value$Alignment <- wdConst$wdAlignParagraphCenter
-             , right=value$Alignment <- wdConst$wdAlignParagraphRight
+             , left=value$Alignment <- pons::wdConst$wdAlignParagraphLeft
+             , center=value$Alignment <- pons::wdConst$wdAlignParagraphCenter
+             , right=value$Alignment <- pons::wdConst$wdAlignParagraphRight
       )
     wrdPar[["Alignment"]] <- value$Alignment
   }

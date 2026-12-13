@@ -18,8 +18,6 @@ toWrd.TMod <- function(x, font = list(name = "Arial Narrow", size = 10),
                        digits = 3, naForm = "-", output = NULL,
                        rowtitle = "", labels = NULL, ..., wrd = NULL) {
 
-  wrd <- .resolveWrd(wrd)
-
   # same content as print(), the formatting lives in alloy:::format.TMod
   f <- format(x, digits = digits, naForm = naForm, output = output)
   if (!is.list(f) || !all(c("coef", "stats") %in% names(f)))

@@ -89,29 +89,14 @@ setWrd <- function(wrd) {
 #' @export
 getWrd <- function(create = TRUE) {
   
-  .requireCOM()
-  
-  wrd <- .wrd_env$default
-  
-  # 1. vorhandene Session prüfen
-  if (.isValidWrd(wrd)) {
+  # an instance found is a target to write to: it gets a document
+  wrd <- .findWrd()
+  if (!is.null(wrd)) {
     .ensureDoc(wrd)
     return(wrd)
   }
   
-  # 2. versuchen, bestehende Word-Instanz zu holen
-  wrd <- tryCatch(
-    RDCOMClient::getCOMInstance("Word.Application", force = FALSE),
-    error = function(e) NULL
-  )
-  
-  if (.isValidWrd(wrd)) {
-    setWrd(wrd)
-    .ensureDoc(wrd)
-    return(wrd)
-  }
-  
-  # 3. neue Instanz erstellen
+  # neue Instanz erstellen
   if (create) {
     wrd <- newWrd()
     return(wrd)
@@ -158,18 +143,28 @@ withWrd <- function(wrd, expr) {
 #'
 #' Closes the current Word session and optionally saves open documents.
 #'
-#' @param save Logical; whether to save documents before closing.
-#'
+#' @param save logical. With `FALSE` (default) Word quits without saving
+#'   and without asking; changes in unsaved documents are lost. With `TRUE`
+#'   all documents with changes are saved without asking.
 #' @return Invisibly returns \code{NULL}.
+#'
+#' @details
+#' \code{closeWrd()} quits the whole Word application of the session -
+#' also an instance the user had started and that \code{getWrd()} took over -
+#' with all its open documents, not only those written from R.
 #'
 
 #' @export
 closeWrd <- function(save = FALSE) {
   
+  if (!is.logical(save) || length(save) != 1L || is.na(save))
+    stop("'save' must be TRUE or FALSE", call. = FALSE)
+  
   wrd <- .wrd_env$default
   
   if (.isValidWrd(wrd)) {
-    wrd$Quit(save)
+    # WdSaveOptions: -1 wdSaveChanges, 0 wdDoNotSaveChanges
+    wrd$Quit(SaveChanges = if (save) -1L else 0L)
   }
   
   .wrd_env$default <- NULL
@@ -185,6 +180,33 @@ closeWrd <- function(save = FALSE) {
 # ================================================================
 
 #' @keywords internal
+# The Word instance to use, without touching its documents: the session's
+# default, else a running instance (which becomes the default), else NULL.
+# wrdOpen() uses this directly, so that opening a file in a running Word
+# without documents does not add an empty one first.
+.findWrd <- function() {
+  
+  .requireCOM()
+  
+  # 1. vorhandene Session prüfen
+  wrd <- .wrd_env$default
+  if (.isValidWrd(wrd))
+    return(wrd)
+  
+  # 2. versuchen, bestehende Word-Instanz zu holen
+  wrd <- tryCatch(
+    RDCOMClient::getCOMInstance("Word.Application", force = FALSE),
+    error = function(e) NULL
+  )
+  if (.isValidWrd(wrd)) {
+    setWrd(wrd)
+    return(wrd)
+  }
+  
+  NULL
+}
+
+
 .createCOMApp <- function(app, visible = NULL) {
   
   .requireCOM()
@@ -221,6 +243,10 @@ closeWrd <- function(save = FALSE) {
          "  remotes::install_github(\"AndriSignorell/RDCOMClient@r46-unicode\")",
          call. = FALSE)
   
+  # Exception to the rule of not attaching packages (design rules 2.4):
+  # RDCOMClient's methods for `$` and `[[` on COM objects are found only
+  # with the package on the search path in the versions in use. To be
+  # checked under Windows whether loading the namespace suffices.
   if (!"package:RDCOMClient" %in% search()) {
     attachNamespace("RDCOMClient")
   }
@@ -233,6 +259,10 @@ closeWrd <- function(save = FALSE) {
 
 #' @keywords internal
 .resolveWrd <- function(wrd) {
+  # the dry run of toWrd(bookmark = ) ends here, before Word is touched
+  if (inherits(wrd, "ponsDryRun"))
+    stop(structure(class = c("ponsDryRunDone", "condition"),
+                   list(message = "dry run done", call = NULL)))
   if (missing(wrd) || is.null(wrd)) {
     getWrd()
   } else {
@@ -242,6 +272,10 @@ closeWrd <- function(save = FALSE) {
 
 
 #' @keywords internal
+# stand-in for Word in the dry run of .wrdPrepareOutput()
+.wrdDryRun <- function() structure(list(), class = "ponsDryRun")
+
+
 .isCOM <- function(x) {
   inherits(x, c("COMIDispatch", "COMObject"))
 }

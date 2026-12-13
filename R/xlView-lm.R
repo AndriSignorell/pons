@@ -33,16 +33,10 @@ xlView.lm <- function(x,
   }
 
   if (fitted) {
-
-    mf <- stats::model.frame(x)
-
-    res[["Data"]] <- data.frame(
-      mf,
-      .fitted = stats::fitted(x),
-      .resid = stats::resid(x),
-      check.names = FALSE,
-      stringsAsFactors = FALSE
-    )
+    fit <- .unpaddedFit(x)
+    res[["Data"]] <- .modelDataBlock(x,
+      .fitted = stats::fitted(fit),
+      .resid  = stats::resid(fit))
   }
 
   xlView.list(
@@ -62,6 +56,30 @@ xlView.lm <- function(x,
 # ================================================================
 # Internal helpers
 # ================================================================
+
+
+# The model with its na.action removed: fitted(), residuals() and predict()
+# then return one value per row of the model frame. With na.exclude they
+# were padded to the rows of the data and did not fit the model frame.
+.unpaddedFit <- function(x) {
+  x$na.action <- NULL
+  x
+}
+
+
+# The model frame with columns appended per observation. Lengths are
+# checked, as data.frame() would recycle a divisible length silently.
+.modelDataBlock <- function(x, ...) {
+  mf   <- stats::model.frame(x)
+  cols <- list(...)
+  bad  <- lengths(cols) != nrow(mf)
+  if (any(bad))
+    stop(gettextf("%s do(es) not match the %d rows of the model frame",
+                  paste(names(cols)[bad], collapse = ", "), nrow(mf)),
+         call. = FALSE)
+  do.call(data.frame, c(list(mf), cols,
+                        list(check.names = FALSE, stringsAsFactors = FALSE)))
+}
 
 
 #' Coefficient table, optionally with confidence bounds
@@ -99,7 +117,8 @@ xlView.lm <- function(x,
   s <- summary(x)
 
   z <- c(
-    n = length(stats::residuals(x)),
+    # the observations used: with na.exclude the residuals are padded
+    n = stats::nobs(x),
     "df (model)" = x$rank - attr(stats::terms(x), "intercept"),
     "df (residual)" = x$df.residual,
     sigma = s$sigma,
@@ -116,7 +135,8 @@ xlView.lm <- function(x,
       F = unname(f[1L]),
       df1 = unname(f[2L]),
       df2 = unname(f[3L]),
-      "p value" = stats::pf(f[1L], f[2L], f[3L], lower.tail = FALSE)
+      # unname(): pf() keeps the name "value" of the F statistic
+      "p value" = unname(stats::pf(f[1L], f[2L], f[3L], lower.tail = FALSE))
     )
   }
 

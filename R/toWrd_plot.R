@@ -58,9 +58,12 @@ toWrd.WrdPlot <- function(x, font = NULL, width = 15, height = NULL,
                           res = 300, pointsize = 10, align = "c",
                           newpara = TRUE, ..., wrd = NULL) {
 
-  .toWrdPicture(.wrdDrawFun(x), width = width, height = height, asp = asp,
-                type = match.arg(type), res = res, pointsize = pointsize,
-                align = align, newpara = newpara, wrd = wrd)
+  # render first: a plotting error must not leave traces in the document
+  pic <- .wrdPreparePicture(x, width = width, height = height, asp = asp,
+                            type = type, res = res, pointsize = pointsize,
+                            align = align, newpara = newpara)
+  on.exit(unlink(pic$file))
+  .wrdInsertPicture(pic, wrd = wrd)
 }
 
 #' @rdname toWrd
@@ -125,23 +128,42 @@ toWrd.trellis <- toWrd.WrdPlot
 
 
 #' @noRd
-.toWrdPicture <- function(draw, width = 15, height = NULL, asp = 2/3,
-                          type = "png", res = 300, pointsize = 10,
-                          align = "c", newpara = TRUE, wrd = NULL) {
-
-  alg <- c(l = 0L, c = 1L, r = 2L)                  # wdAlignParagraph*
-  stopifnot(is.numeric(width), width > 0, align %in% names(alg))
+.wrdPreparePicture <- function(x, font = NULL, width = 15, height = NULL,
+                               asp = 2/3, type = c("png", "emf", "svg"),
+                               res = 300, pointsize = 10, align = "c",
+                               newpara = TRUE, ...) {
+  # the picture rendered to a temporary file, with what .wrdInsertPicture()
+  # needs; no Word involved, so that a failing plot touches no document
+  type <- match.arg(type)
+  stopifnot(is.numeric(width), width > 0, align %in% names(.wrdPicAlign))
   if (is.null(height)) height <- width * asp
 
-  # render first: a plotting error must not leave traces in the document
   file <- tempfile(fileext = paste0(".", type))
-  on.exit(unlink(file))
-  .wrdRenderPlot(draw, file, type = type, width = width, height = height,
-                 res = res, pointsize = pointsize)
+  ok <- FALSE
+  on.exit(if (!ok) unlink(file))
+  .wrdRenderPlot(.wrdDrawFun(x), file, type = type, width = width,
+                 height = height, res = res, pointsize = pointsize)
+  ok <- TRUE
+  list(file = file, width = width, height = height, align = align,
+       newpara = newpara)
+}
+
+
+.wrdPicAlign <- c(l = 0L, c = 1L, r = 2L)          # wdAlignParagraph*
+
+
+.wrdInsertPicture <- function(pic, wrd = NULL) {
+
+  file    <- pic$file
+  width   <- pic$width
+  height  <- pic$height
+  align   <- pic$align
+  newpara <- pic$newpara
+  alg     <- .wrdPicAlign
 
   wrd <- .resolveWrd(wrd)
   sel <- wrd[["Selection"]]
-  sel$Collapse(Direction = wdConst$wdCollapseEnd)
+  sel$Collapse(Direction = pons::wdConst$wdCollapseEnd)
   oldalign <- sel[["ParagraphFormat"]][["Alignment"]]
 
   shp <- sel[["InlineShapes"]]$AddPicture(FileName = normalizePath(file),

@@ -297,6 +297,9 @@ test_that("bookmark encloses the output of any method", {
   local_mocked_bindings(
     .resolveWrd     = function(wrd) fd$wrd,
     toWrd.character = function(x, ..., wrd = NULL) {
+      # the dry run before writing (it stops at .resolveWrd(), which is
+      # mocked here) must not count as output
+      if (inherits(wrd, "ponsDryRun")) return(NULL)
       fd$st$pos <- fd$st$pos + sum(nchar(x)); "written"
     })
   res <- toWrd("abcde", bookmark = "bmtTest")

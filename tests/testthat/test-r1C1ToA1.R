@@ -21,7 +21,7 @@ test_that("r1C1ToA1: numbers never in scientific notation", {
     expect_identical(r1C1ToA1("R[100000]C"), "A100001")
   }
   check()
-  op <- options(scipen = -99)
+  op <- options(scipen = -9)   # R >= 4.5 warns below -9
   on.exit(options(op), add = TRUE)
   check()
 })

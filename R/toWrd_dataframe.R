@@ -33,7 +33,6 @@ toWrd.data.frame <- function(x, font = list(name = "Arial Narrow", size = 10),
                              ..., wrd = NULL) {
   
   font <- .wrdFontSpec(font, default = list(name = "Arial Narrow", size = 10))
-  wrd  <- .resolveWrd(wrd)
   
   nc <- ncol(x)
   autofit <- .wrdAutofit(autofit)
@@ -47,6 +46,10 @@ toWrd.data.frame <- function(x, font = list(name = "Arial Narrow", size = 10),
   stopifnot(all(align %in% c("l", "c", "r", "d")),
             length(halign) == 1L, halign %in% c("l", "c", "r"))
   lines <- .wrdTabLines(cells)
+  
+  # Word only from here: everything above is checked and built in R (see
+  # the dry run of toWrd(bookmark = ))
+  wrd   <- .resolveWrd(wrd)
   rng   <- .wrdInsertRange(paste(lines, collapse = "\r"), wrd = wrd)
   tab   <- rng$ConvertToTable(Separator  = 1L,             # wdSeparateByTabs
                               NumRows    = length(lines),
@@ -103,7 +106,7 @@ toWrd.data.frame <- function(x, font = list(name = "Arial Narrow", size = 10),
   
   # cursor behind the table
   tab$Range()$Select()
-  wrd[["Selection"]]$Collapse(Direction = wdConst$wdCollapseEnd)
+  wrd[["Selection"]]$Collapse(Direction = pons::wdConst$wdCollapseEnd)
   # keep an empty paragraph behind the table: Word merges adjacent tables
   if (newpara) wrd[["Selection"]]$TypeParagraph()
   
@@ -142,8 +145,8 @@ wrdSymbolMap <- function() {
     "\\.\\.\\.",                   "\u2026",              # ellipsis
     "(?<=\\d)--(?=\\d)",           "\u2013",              # 1--5 -> en dash
     "(?<=\\d) ?x ?(?=\\d)",        "\u00A0\u00D7\u00A0",  # 2 x 3
-    "\\^2",                        "\u00B2",
-    "\\^3",                        "\u00B3",
+    "\\^2(?![0-9])",               "\u00B2",              # not 10^20
+    "\\^3(?![0-9])",               "\u00B3",
     # p < 0.001, n = 12: non-breaking spaces around the relation
     "(?<=[pnN]) ?([<=>\u2264\u2265]) ?(?=[\u2212.\\d-])", "\u00A0\\1\u00A0",
     # minus sign: at the start or after blank, bracket, separator, relation
@@ -236,7 +239,7 @@ wrdSymbolMap <- function() {
   # insert at the cursor via an explicit range and return that range
   doc <- wrd[["ActiveDocument"]]
   sel <- wrd[["Selection"]]
-  sel$Collapse(Direction = wdConst$wdCollapseEnd)
+  sel$Collapse(Direction = pons::wdConst$wdCollapseEnd)
   start <- sel[["Start"]]
   rng <- doc$Range(start, start)
   rng$InsertAfter(txt)

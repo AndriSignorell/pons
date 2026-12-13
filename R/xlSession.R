@@ -147,6 +147,11 @@ withXl <- function(xl, expr) {
 #'   Excel asks whether to save each workbook with unsaved changes.
 #' @return Invisibly returns \code{NULL}.
 #'
+#' @details
+#' \code{closeXl()} quits the whole Excel application of the session -
+#' also an instance the user had started and that \code{getXl()} took over -
+#' with all its open workbooks, not only those written from R.
+#'
 #' @export
 closeXl <- function(save = FALSE) {
   

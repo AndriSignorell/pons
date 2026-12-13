@@ -152,9 +152,11 @@ wrdDeleteBookmark <- function(name, wrd = NULL){
   
   wrd <- .resolveWrd(wrd)
   
+  # the collection already checked is the one deleted from: resolving the
+  # bookmark anew without 'wrd' could reach another Word instance
   bookmarks <- .bookmarks(wrd)
-  if(bookmarks$exists(name)){
-    wrdBookmark(name)$Delete()
+  if(bookmarks$Exists(name)){
+    bookmarks$Item(name)$Delete()
     res <- TRUE
   } else {
     warning(gettextf("Bookmark %s does not exist, so there's nothing to delete", name))
@@ -300,13 +302,25 @@ wrdRenameBookmark <- function(name, newName, wrd = NULL) {
     return(invisible(FALSE))
   }
   
+  .checkBookmarkName(newName)
+  
   bm <- wrdBookmark(name, wrd)
   
   rng <- bm[["Range"]]
   
-  bm$Delete()
-  
+  # the new bookmark is laid over the same range before the old one goes:
+  # if Add fails, the old bookmark is still there; if the deletion fails,
+  # the new one is taken back, so that the document is left as it was
   bookmarks$Add(newName, rng)
+  
+  tryCatch(
+    bm$Delete(),
+    error = function(e) {
+      try(bookmarks$Item(newName)$Delete(), silent = TRUE)
+      stop(gettextf("bookmark '%s' could not be renamed: %s", name,
+                    conditionMessage(e)), call. = FALSE)
+    }
+  )
   
   invisible(TRUE)
   
@@ -328,6 +342,21 @@ wrdRenameBookmark <- function(name, newName, wrd = NULL) {
   else 
     "other"
   
+}
+
+
+# Word's rules for a bookmark name: a letter first, then letters, digits
+# and underscores, at most 40 characters
+.bookmarkNamePattern <- "^[A-Za-z][A-Za-z0-9_]{0,39}$"
+
+.checkBookmarkName <- function(name) {
+  if (!is.character(name) || length(name) != 1L || is.na(name) ||
+      !grepl(.bookmarkNamePattern, name))
+    stop(gettextf(paste0("'%s' is not a valid bookmark name: it must start ",
+                         "with a letter and contain only letters, digits ",
+                         "and underscores (at most 40)"), name),
+         call. = FALSE)
+  invisible(name)
 }
 
 

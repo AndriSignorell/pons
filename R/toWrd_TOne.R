@@ -13,7 +13,6 @@ toWrd.TOne <- function(x, font = list(name = "Arial Narrow", size = 10),
                        legend = TRUE, ..., wrd = NULL) {
 
   font <- .wrdFontSpec(font, default = list(name = "Arial Narrow", size = 10))
-  wrd  <- .resolveWrd(wrd)
 
   m   <- unclass(x)
   leg <- attr(m, "legend")

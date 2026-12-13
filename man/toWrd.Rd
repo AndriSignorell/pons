@@ -306,8 +306,15 @@ If the bookmark already exists in the document, its content (text and
 tables) is replaced in place. Re-running the same call, e.g. the whole
 analysis script, thus updates the report instead of appending to it.
 \code{bookmark = TRUE} creates a new name (\code{"bmt"}, for plots
-\code{"bmp"}, followed by 9 digits), returned invisibly. Names must start with a letter and consist
-of at most 40 letters, digits and underscores.
+\code{"bmp"}, followed by 9 digits), returned invisibly. The digits are
+drawn with the random number generator of the session (the RNG state
+thus changes); a name already in the document is drawn anew, so that a
+generated name never replaces existing content. Names must start with a
+letter and consist of at most 40 letters, digits and underscores.
+
+Arguments are checked and plots rendered before an existing bookmark is
+cleared. Clearing and writing form one undo step in Word (2010 and
+later); if writing fails, the step is undone.
 }
 
 \examples{

@@ -51,18 +51,12 @@ xlView.glm <- function(x,
   }
 
   if (fitted) {
-
-    mf <- stats::model.frame(x)
-
-    res[["Data"]] <- data.frame(
-      mf,
-      .fitted = stats::fitted(x),
-      .eta = stats::predict(x, type = "link"),
-      .residDeviance = stats::residuals(x, type = "deviance"),
-      .residPearson = stats::residuals(x, type = "pearson"),
-      check.names = FALSE,
-      stringsAsFactors = FALSE
-    )
+    fit <- .unpaddedFit(x)
+    res[["Data"]] <- .modelDataBlock(x,
+      .fitted        = stats::fitted(fit),
+      .eta           = stats::predict(fit, type = "link"),
+      .residDeviance = stats::residuals(fit, type = "deviance"),
+      .residPearson  = stats::residuals(fit, type = "pearson"))
   }
 
   xlView.list(
@@ -142,7 +136,8 @@ xlView.glm <- function(x,
   s <- summary(x)
 
   z <- c(
-    n = length(stats::residuals(x)),
+    # the observations used: with na.exclude the residuals are padded
+    n = stats::nobs(x),
     "df (null)" = x$df.null,
     "df (residual)" = x$df.residual,
     "null deviance" = x$null.deviance,
@@ -188,27 +183,52 @@ xlView.glm <- function(x,
 #' @noRd
 .glmPseudoR2 <- function(x) {
 
-  tryCatch({
+  # Likelihood based pseudo R2 against the null model on the same
+  # observations. The null model is fitted from what the model used -
+  # response, prior weights and offset - not by re-evaluating the call:
+  # update(x, . ~ 1, data = model.frame(x)) applied 'subset' a second time
+  # to the already filtered rows.
+  nm <- c("McFadden R2", "Cox-Snell R2", "Nagelkerke R2")
 
-    l1 <- as.numeric(stats::logLik(x))
+  l1 <- as.numeric(stats::logLik(x))
+  l0 <- as.numeric(stats::logLik(.glmNullFit(x)))
 
-    l0 <- as.numeric(
-      stats::logLik(
-        stats::update(x, . ~ 1, data = stats::model.frame(x))
-      )
-    )
+  # no likelihood (quasi families): not available
+  if (!is.finite(l1) || !is.finite(l0))
+    return(stats::setNames(rep(NA_real_, 3L), nm))
 
-    n <- length(stats::residuals(x))
+  n <- stats::nobs(x)
 
-    coxSnell <- 1 - exp((2 / n) * (l0 - l1))
+  coxSnell <- 1 - exp((2 / n) * (l0 - l1))
 
-    c(
-      "McFadden R2" = 1 - l1 / l0,
-      "Cox-Snell R2" = coxSnell,
-      "Nagelkerke R2" = coxSnell / (1 - exp((2 / n) * l0))
-    )
+  stats::setNames(
+    c(1 - l1 / l0, coxSnell, coxSnell / (1 - exp((2 / n) * l0))),
+    nm)
+}
 
-  }, error = function(e) NULL)
+
+# The null model of a glm (intercept only, or offset only for a model
+# without intercept), fitted to the model's own response, weights and
+# offset, with the same family. Response and weights come from the model
+# frame as glm() took them (factor, two-column matrix, original weights),
+# so that the family initialises them the same way; x$y would be missing
+# with glm(y = FALSE), and with x$prior.weights a grouped binomial response
+# would be weighted twice.
+.glmNullFit <- function(x) {
+  mf  <- stats::model.frame(x)
+  y   <- stats::model.response(mf, "any")
+  w   <- stats::model.weights(mf)
+  n   <- NROW(y)
+  int <- attr(stats::terms(x), "intercept") > 0L
+  X   <- matrix(1, nrow = n, ncol = as.integer(int),
+                dimnames = list(NULL, if (int) "(Intercept)"))
+  fit <- stats::glm.fit(X, y, weights = w %||% rep.int(1, n),
+                        offset = x$offset,
+                        family = x$family,
+                        control = x$control %||% stats::glm.control())
+  fit$family <- x$family
+  class(fit) <- c("glm", "lm")
+  fit
 }
 
 

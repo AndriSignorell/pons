@@ -13,7 +13,7 @@ xtoWrdBookmark <- function(){
   
   sel <- rstudioapi::getActiveDocumentContext()$selection[[1]]$text
   if(sel != "") {
-    bm <- eval(parse(text=gettextf("pons::toWrd({%s}, bookmark = TRUE)", sel)))
+    bm <- .evalToWrd(.parseCode(sel), bookmark = TRUE)
     rstudioapi::modifyRange(gettextf("## BookmarkName: %s\n{\n%s}\n", bm, sel))
     
   } else {
@@ -31,7 +31,8 @@ xtoWrdPlotBookmark <- function(){
   
   sel <- rstudioapi::getActiveDocumentContext()$selection[[1]]$text
   if(sel != "") {
-    bm <- eval(parse(text=gettextf("pons::toWrd(pons::wrdPlot({%s}), width = 15, bookmark = TRUE)", sel)))
+    bm <- .evalToWrd(.parseCode(sel), bookmark = TRUE, plot = TRUE,
+                     args = list(width = 15))
     rstudioapi::modifyRange(gettextf("## BookmarkName: %s (width = 15)\n{\n%s}\n", 
                                      bm, sel))
     
@@ -54,9 +55,11 @@ xtoWrdPlotBookmark <- function(){
   bm <- strTrim(regmatches(sel, gregexpr("(?s)(?<=:).*?(?=\\{)", sel, perl=TRUE)))
   
   # split name from args and get the bookmark type
-  # greedy to the last )
+  # greedy to the last ); the arguments are parsed here, once, into a list
+  # of expressions (width = 15), never pasted into generated source
   args <- regmatches(bm, gregexpr("(?<=\\().*(?=\\))", bm, perl=TRUE))[[1]]
-  if(length(args) > 0) args <- paste(",", args) else args <- ""
+  args <- if (length(args) > 0 && nzchar(strTrim(args)))
+    .parseArgs(args) else list()
   
   bm <- gsub(" .*", "", bm)   # take first word only as name
   bmtype <- substr(bm, 1, 3)
@@ -64,7 +67,7 @@ xtoWrdPlotBookmark <- function(){
   # get the commands between the brackets
   code <- regmatches(sel, gregexpr("(?s)(?<=\\{).*(?=\\})", sel, perl=TRUE))[[1]]
   
-  return(list(name=bm, type=bmtype, args=args, code=code))  
+  return(list(name=bm, type=bmtype, args=args, code=.parseCode(code)))  
   
 }
 
@@ -98,23 +101,50 @@ xupdateBookmark <- function(){
 
 .updateBookmark <- function(bm, wrd = NULL){
   
-  with(bm, {
+  if (bm$type == "bmt") {         # text bookmark: toWrd() replaces the content
+    .evalToWrd(bm$code, bookmark = bm$name, args = bm$args, wrd = wrd)
     
-    if(type=="bmt") {         # text bookmark: toWrd() replaces the content
-      eval(parse(text=gettextf('pons::toWrd({%s}, bookmark="%s" %s, wrd = wrd)',
-                               code, name, args)))
-      
-    } else if(type=="bmp") {  # plot bookmark: toWrd() replaces the picture
-      eval(parse(text=gettextf('pons::toWrd(pons::wrdPlot({%s}), bookmark="%s" %s, wrd = wrd)',
-                               code, name, args)))
-      
-    } else {
-      warning(gettextf("unknown bookmark type %s", type)) # warning("unknown bookmark type")
-    }
-  }) 
+  } else if (bm$type == "bmp") {  # plot bookmark: toWrd() replaces the picture
+    .evalToWrd(bm$code, bookmark = bm$name, args = bm$args, plot = TRUE,
+               wrd = wrd)
+    
+  } else {
+    warning(gettextf("unknown bookmark type %s", bm$type))
+  }
   
   invisible()
   
+}
+
+
+# The selected code, parsed once into one braced expression
+.parseCode <- function(text) {
+  exprs <- parse(text = text, keep.source = FALSE)
+  as.call(c(as.name("{"), as.list(exprs)))
+}
+
+
+# "width = 15, res = 150" as a named list of expressions; the text is parsed
+# as an argument list, never evaluated here
+.parseArgs <- function(text) {
+  cl <- parse(text = paste0("f(", text, ")"), keep.source = FALSE)[[1L]]
+  args <- as.list(cl)[-1L]
+  if (length(args) && (is.null(names(args)) || !all(nzchar(names(args)))))
+    stop("bookmark arguments must be named, e.g. (width = 15)", call. = FALSE)
+  args
+}
+
+
+# Evaluate the selected code in the global environment - where code run
+# from the editor lives - and write its result (or its plot) to Word. The
+# call is built from language objects: the selection is not embedded in
+# generated source text.
+.evalToWrd <- function(code, bookmark, args = list(), plot = FALSE,
+                       wrd = NULL, envir = globalenv()) {
+  x  <- if (plot) as.call(list(quote(pons::wrdPlot), code)) else code
+  cl <- as.call(c(list(quote(pons::toWrd), x), args,
+                  list(bookmark = bookmark, wrd = wrd)))
+  eval(cl, envir)
 }
 
 

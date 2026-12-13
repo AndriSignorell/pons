@@ -56,7 +56,8 @@ wrdOpen <- function(file, visible = TRUE) {
   if (!file.exists(file))
     stop("file not found: ", file, call. = FALSE)
 
-  wrd <- getWrd(create = FALSE)
+  # the instance only: getWrd() would first add an empty document
+  wrd <- .findWrd()
   if (is.null(wrd)) {
     wrd <- .createCOMApp("Word.Application", visible = visible)
     setWrd(wrd)
@@ -143,7 +144,7 @@ wrdHeading <- function(x, level = 1L, wrd = NULL) {
       level != round(level) || level < 1 || level > 9)
     stop("'level' must be an integer from 1 to 9", call. = FALSE)
 
-  toWrd(x, style = wdConst[[paste0("wdStyleHeading", level)]],
+  toWrd(x, style = pons::wdConst[[paste0("wdStyleHeading", level)]],
         newpara = TRUE, wrd = wrd)
 }
 
@@ -154,11 +155,11 @@ wrdPageBreak <- function(type = c("page", "section"), wrd = NULL) {
 
   type <- match.arg(type)
   code <- switch(type,
-                 page    = wdConst$wdPageBreak,
-                 section = wdConst$wdSectionBreakNextPage)
+                 page    = pons::wdConst$wdPageBreak,
+                 section = pons::wdConst$wdSectionBreakNextPage)
 
   sel <- .resolveWrd(wrd)[["Selection"]]
-  sel$Collapse(Direction = wdConst$wdCollapseEnd)
+  sel$Collapse(Direction = pons::wdConst$wdCollapseEnd)
   sel$InsertBreak(Type = code)
 
   invisible()

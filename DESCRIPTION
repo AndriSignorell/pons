@@ -1,6 +1,6 @@
 Package: pons
 Title: Interface to Microsoft Word and Excel
-Version: 0.1.2
+Version: 0.1.3
 Authors@R: c(
   person(given="Andri", family="Signorell", 
          email = "andri@signorell.net", 
@@ -23,7 +23,7 @@ Depends: R (>= 4.6.0)
 License: GPL (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-Imports: bedrock, grDevices, pharos, readxl, stats, utils, writexl
+Imports: bedrock, grDevices, pharos, stats, utils
 Suggests: RDCOMClient, testthat (>= 3.1.7), rstudioapi (>= 0.1),
         manipulate, graphics, lattice, ggplot2, knitr, rmarkdown, tcltk
 Config/testthat/edition: 3
@@ -33,7 +33,7 @@ SystemRequirements: Windows, Microsoft Word and/or Excel
 URL: https://andrisignorell.github.io/pons/,
         https://github.com/AndriSignorell/pons/
 BugReports: https://github.com/AndriSignorell/pons/issues
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 NeedsCompilation: no
 Packaged: 2026-11-25 20:50:47 UTC; andri
 Author: Andri Signorell [aut, cre] (ORCID:

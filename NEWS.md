@@ -1,3 +1,53 @@
+# pons 0.1.2
+
+## Bug fixes
+
+- Word functions failed with "object 'wdConst' not found" when pons was
+  not attached (e.g. `pons::wrdPageBreak()` or calls from other
+  packages); the constants are now always taken from the namespace.
+- `wrdDeleteBookmark(wrd = )` could delete a bookmark of the same name in
+  another Word instance.
+- `toWrd(bookmark = )` cleared an existing bookmark before its arguments
+  were checked and its plot rendered, so that an invalid argument (`font`,
+  `align`, ...) or a failing plot lost the old content. Plots are now
+  rendered first, all other output runs through the method up to its first
+  Word access before the bookmark is touched. Clearing and writing form
+  one undo step in Word 2010 and later, which is undone if writing fails -
+  only once the document has actually been changed. A generated name (`bookmark = TRUE`) that is already in
+  the document is drawn anew instead of replacing that bookmark.
+- `wrdRenameBookmark()` deleted the old bookmark before adding the new
+  one and lost it if that failed; the new name is checked first.
+- Symbol substitution in Word tables turned `10^20` into `10²0`.
+- `xlView()` of a `glm` computed the pseudo R² against a null model on
+  different observations when the model was fitted with `subset`; the null
+  model is now fitted to the model's own response, weights and offset.
+  Without a likelihood (quasi families) they are `NA`; models fitted with
+  `y = FALSE` are supported.
+- `xlView()` of `lm` and `glm` models with `na.exclude` reported n
+  including the missing rows, and `fitted = TRUE` failed. The F test of
+  `lm` was labelled `"p value.value"`.
+- `xlView()`: forbidden characters (`:`, `[`, ...) were left in sheet
+  names; `summary()` of a vector failed; a one-way table got three columns;
+  matrix columns of a model frame (`poly()`) were written into one column.
+- `xlParseRange()` / `xlImport()`: logical values and full numeric precision
+  were lost under a text header; text starting with a date
+  (`"2024-01-01 12:30"`) was cut to the date; headers of several areas were
+  made syntactic (`Patient.ID`); generated code rounded doubles to 15
+  digits, dropped the area addresses and wrote non-syntactic variable names
+  without backticks.
+- `dlgBookmark()` could show a deleted bookmark again after a second
+  deletion.
+- `wrdOpen()` added an empty document to a running Word before opening the
+  file.
+
+## Other changes
+
+- `closeWrd()` and `closeXl()` document that they quit the whole application,
+  also an instance started by the user; `closeWrd()` checks `save`.
+- The RStudio add-ins for bookmarks build their calls from parsed language
+  objects instead of `eval(parse())` of generated source.
+- Unused imports (readxl, writexl, `pharos::strLeft()`) removed.
+
 # pons 0.1.1
 
 First release on CRAN.

@@ -39,7 +39,7 @@ wrdFont <- function(wrd = NULL) {
     bold = font[["Bold"]] ,
     italic = font[["Italic"]],
     color = setNamesX(font[["Color"]], names(which(
-      wdConst==font[["Color"]] & grepl("wdColor", names(wdConst)))))
+      pons::wdConst==font[["Color"]] & grepl("wdColor", names(pons::wdConst)))))
   )
   
   class(currfont) <- "font"

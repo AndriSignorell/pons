@@ -314,7 +314,9 @@ xlView.list <- function(x,
 .xlSheetName <- function(x) {
 
   x <- paste(x, collapse = "")
-  x <- gsub("[:\\\\/?*\\[\\]]", "_", x)
+  # perl: the TRE engine read the class differently and left ":" and "["
+  # in place
+  x <- gsub("[:\\\\/?*\\[\\]]", "_", x, perl = TRUE)
   x <- substr(x, 1L, 31L)
 
   if (!nzchar(x)) {
@@ -494,6 +496,10 @@ xlView.list <- function(x,
 
   auto <- is.na(rowNames)
 
+  # summary() of a vector: a named vector (of its own type, e.g. Date)
+  if (inherits(x, "summaryDefault"))
+    class(x) <- setdiff(class(x), c("summaryDefault", "table"))
+
   # --- data frame ---------------------------------------------------
 
   if (is.data.frame(x)) {
@@ -542,6 +548,26 @@ xlView.list <- function(x,
       as.table(provideDimnames(unclass(x))),
       stringsAsFactors = FALSE
     )
+
+    header <- TRUE
+    rnVal <- NULL
+    label <- ""
+
+    # --- one-way table: category and frequency ----------------------
+
+  } else if (length(dim(x)) == 1L) {
+
+    lab <- names(dimnames(x))
+    lab <- if (length(lab) && !is.na(lab[1L]) && nzchar(lab[1L])) lab[1L]
+           else "Category"
+
+    d <- data.frame(
+      names(x) %||% as.character(seq_along(x)),
+      as.vector(unclass(x)),
+      stringsAsFactors = FALSE,
+      check.names = FALSE
+    )
+    colnames(d) <- c(lab, "Freq")
 
     header <- TRUE
     rnVal <- NULL
@@ -654,6 +680,45 @@ xlView.list <- function(x,
 
 
 
+#' Split matrix and data frame columns into single columns
+#'
+#' A model frame holds e.g. \code{poly(wt, 2)} as one matrix column; written
+#' column-wise it gave twice the values for the target range. The parts are
+#' named \code{"<column>.<part>"}.
+#'
+#' @keywords internal
+#' @noRd
+.flattenMatrixColumns <- function(x) {
+
+  isMat <- vapply(x, function(z) is.matrix(z) || is.data.frame(z), logical(1))
+  if (!any(isMat))
+    return(x)
+
+  cols <- list()
+  for (j in seq_along(x)) {
+    z  <- x[[j]]
+    nm <- names(x)[j]
+    if (isMat[j]) {
+      z    <- as.data.frame(if (is.matrix(z)) unclass(z)[, , drop = FALSE] else z,
+                            stringsAsFactors = FALSE)
+      sub  <- colnames(z)
+      if (is.null(sub) || !all(nzchar(sub))) sub <- seq_len(ncol(z))
+      part <- stats::setNames(as.list(z), paste(nm, sub, sep = "."))
+      cols <- c(cols, lapply(part, as.vector))
+    } else {
+      cols <- c(cols, stats::setNames(list(z), nm))   # duplicate names kept
+    }
+  }
+
+  out <- as.data.frame(cols, stringsAsFactors = FALSE, optional = TRUE)
+  names(out) <- names(cols)
+  rownames(out) <- rownames(x)
+  out
+}
+
+
+
+
 #' Coerce column types to something Excel can swallow
 #'
 #' @keywords internal
@@ -665,6 +730,8 @@ xlView.list <- function(x,
     stringsAsFactors = FALSE,
     check.names = FALSE
   )
+
+  x <- .flattenMatrixColumns(x)
 
   x[] <- lapply(x, function(z) {
 
